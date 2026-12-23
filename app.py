@@ -276,6 +276,11 @@ st.markdown("""
         transform: scale(1.02);
     }
 
+    div.stButton > button p {
+        font-size: 2.1rem;
+        min-height: 64px;
+    }
+
     /* Win / Lose Banners */
     @keyframes pulse {
         0% { transform: scale(1); }
