@@ -87,479 +87,12 @@ TEXT = {
 
 LANG_LABELS = {"EN": "English", "TC": "繁體中文", "SC": "简体中文"}
 
-# 3. CSS
-st.markdown("""
-<style>
-    /* Keep header transparent so the left sidebar toggle icon stays clickable,
-       while hiding Fork / GitHub / MainMenu / Footer */
-    header[data-testid="stHeader"] {
-        background: transparent !important;
-    }
-    [data-testid="stToolbarActions"],
-    #MainMenu,
-    footer {
-        display: none !important;
-        visibility: hidden !important;
-    }
+# 3. Session State Initialization
+def init_stats():
+    st.session_state.setdefault("best_score", 0)
+    st.session_state.setdefault("last_score", 0)
+    st.session_state.setdefault("wins", 0)
 
-    /* White Menu Toggle Icon (Expand & Collapse Sidebar) */
-    [data-testid="stSidebarCollapseButton"] button,
-    [data-testid="collapsedControl"] button,
-    button[kind="headerNoPadding"] {
-        color: #FFFFFF !important;
-    }
-    [data-testid="stSidebarCollapseButton"] svg,
-    [data-testid="collapsedControl"] svg,
-    header[data-testid="stHeader"] svg {
-        fill: #FFFFFF !important;
-        color: #FFFFFF !important;
-        stroke: #FFFFFF !important;
-    }
-
-    /* Sidebar overlays ON TOP of the page — does NOT push/scale the main content */
-    section[data-testid="stSidebar"] {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        height: 100vh !important;
-        z-index: 999999 !important;
-        background: linear-gradient(180deg, #160d2d 0%, #0c0719 100%) !important;
-        border-right: 1px solid rgba(192, 132, 252, 0.28);
-        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.7) !important;
-    }
-    section[data-testid="stSidebar"][aria-expanded="false"] {
-        transform: translateX(-100%) !important;
-        box-shadow: none !important;
-    }
-    section[data-testid="stSidebar"] .stMarkdown h3 {
-        color: #C084FC;
-        font-size: 0.85rem;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        margin-top: 1rem;
-        margin-bottom: 0.4rem;
-    }
-    /* Prevent main app container from shifting when sidebar opens */
-    div[data-testid="stAppViewContainer"] > section.main,
-    div[data-testid="stMain"] {
-        margin-left: 0 !important;
-        width: 100% !important;
-    }
-
-    /* Animated Mystical Background */
-    @keyframes bgDrift {
-        0% { background-position: 0% 0%; }
-        50% { background-position: 100% 100%; }
-        100% { background-position: 0% 0%; }
-    }
-    .stApp {
-        background:
-            radial-gradient(circle at 20% 15%, rgba(124, 58, 237, 0.2) 0%, transparent 45%),
-            radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
-            radial-gradient(circle at top, #1b1035 0%, #0d0918 55%, #06040b 100%);
-        background-size: 160% 160%;
-        animation: bgDrift 18s ease-in-out infinite;
-        color: #E6DFF5;
-    }
-    .block-container {
-        max-width: 1060px;
-        padding-top: 1.5rem !important;
-        padding-bottom: 2rem !important;
-    }
-
-    /* Arcane Title Glow */
-    @keyframes arcaneGlow {
-        0%   { text-shadow: 0 0 10px rgba(124, 58, 237, 0.55); }
-        50%  { text-shadow: 0 0 20px rgba(192, 132, 252, 0.75), 0 0 32px rgba(16, 185, 129, 0.35); }
-        100% { text-shadow: 0 0 10px rgba(124, 58, 237, 0.55); }
-    }
-    .game-title {
-        text-align: center;
-        font-size: 2.5rem;
-        font-weight: 800;
-        letter-spacing: 4px;
-        color: #F5E6FF;
-        animation: arcaneGlow 4s infinite ease-in-out;
-        margin: 0.1rem 0 0.15rem 0;
-    }
-    .subtitle {
-        text-align: center;
-        color: #B4A2D6;
-        font-size: 0.9rem;
-        letter-spacing: 1px;
-        margin-bottom: 0.9rem;
-    }
-
-    /* Stats Bar (3 columns: Score / Best / Wins) */
-    .stats-bar {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        margin: 0.4rem 0 1.2rem 0;
-    }
-    .stat-card {
-        background: rgba(24, 15, 45, 0.65);
-        border: 1px solid rgba(192, 132, 252, 0.2);
-        border-radius: 12px;
-        padding: 8px 10px;
-        text-align: center;
-    }
-    .stat-label {
-        font-size: 0.68rem;
-        color: #A78BFA;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-    }
-    .stat-value {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #F3E8FF;
-        margin-top: 2px;
-    }
-
-    .section-heading {
-        font-size: 0.8rem;
-        letter-spacing: 2px;
-        color: #C084FC;
-        text-transform: uppercase;
-        margin-bottom: 0.6rem;
-    }
-
-    /* History Cards */
-    @keyframes slideIn {
-        from { opacity: 0; transform: translateY(-8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .board-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: rgba(24, 15, 45, 0.72);
-        border: 1px solid rgba(192, 132, 252, 0.2);
-        border-radius: 14px;
-        padding: 9px 14px;
-        margin-bottom: 8px;
-        animation: slideIn 0.35s ease-out forwards;
-    }
-    .empty-history {
-        background: rgba(24, 15, 45, 0.35);
-        border: 1px dashed rgba(192, 132, 252, 0.28);
-        border-radius: 14px;
-        padding: 26px 16px;
-        text-align: center;
-        color: #8B7AA8;
-        font-size: 0.9rem;
-    }
-
-    /* Inline Orb Rows */
-    .orb-row,
-    .preview-row {
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: center;
-        align-items: center;
-        gap: 10px;
-    }
-    @keyframes popIn {
-        0% { transform: scale(0.3); opacity: 0; }
-        70% { transform: scale(1.12); }
-        100% { transform: scale(1); opacity: 1; }
-    }
-    .orb {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        display: inline-block;
-        flex-shrink: 0;
-        border: 1.5px solid rgba(255, 255, 255, 0.35);
-        animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-    .orb-empty {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        display: inline-block;
-        flex-shrink: 0;
-        border: 1.5px dashed rgba(192, 132, 252, 0.45);
-        background: rgba(255, 255, 255, 0.03);
-    }
-    .orb-preview {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        display: inline-block;
-        flex-shrink: 0;
-        border: 2px solid rgba(255, 255, 255, 0.55);
-        animation: popIn 0.25s ease-out forwards;
-    }
-
-    /* Clean Preview Tray */
-    .preview-altar {
-        background: rgba(255, 255, 255, 0.035);
-        border: 1px solid rgba(192, 132, 252, 0.32);
-        border-radius: 18px;
-        padding: 16px 14px 18px 14px;
-        margin: 8px 0 18px 0;
-        text-align: center;
-        backdrop-filter: blur(10px);
-    }
-    .altar-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 14px;
-        padding: 0 4px;
-    }
-    .altar-label {
-        font-size: 0.72rem;
-        letter-spacing: 1.8px;
-        color: #10B981;
-        text-transform: uppercase;
-        font-weight: 700;
-    }
-    .altar-count {
-        font-size: 0.75rem;
-        color: #B4A2D6;
-        background: rgba(124, 58, 237, 0.25);
-        padding: 2px 8px;
-        border-radius: 20px;
-    }
-
-    /* Feedback Peg Cluster */
-    .feedback-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 5px;
-        background: rgba(6, 3, 14, 0.65);
-        padding: 6px 8px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        flex-shrink: 0;
-    }
-    .feedback-grid-5 {
-        grid-template-columns: repeat(3, 1fr);
-    }
-    .hint-peg {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        display: inline-block;
-    }
-    .hint-exact { background: #10B981; }
-    .hint-partial { background: #E2E8F0; }
-    .hint-empty { background: rgba(255, 255, 255, 0.14); }
-    .row-num {
-        font-weight: 700;
-        color: #9F86C0;
-        min-width: 26px;
-        font-size: 0.88rem;
-    }
-
-    /* Base Button Style */
-    div.stButton > button {
-        border-radius: 12px;
-        border: 1px solid rgba(192, 132, 252, 0.35);
-        background: rgba(42, 26, 74, 0.88);
-        color: #FFFFFF;
-        font-weight: 600;
-        transition: all 0.2s ease;
-    }
-    div.stButton > button:hover {
-        border-color: #10B981;
-        background: rgba(58, 36, 102, 0.96);
-        transform: translateY(-1px);
-    }
-    div.stButton > button:active {
-        transform: scale(0.95);
-    }
-
-    /* Orb Picker Buttons: NO border, NO background, NO padding, BIGGER icon */
-    [class*="st-key-btn_orb_"] button {
-        border: none !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        min-height: 0 !important;
-        height: auto !important;
-        line-height: 1.1 !important;
-    }
-    [class*="st-key-btn_orb_"] button p {
-        font-size: 2.55rem !important;
-        line-height: 1 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    [class*="st-key-btn_orb_"] button:hover {
-        background: transparent !important;
-        border: none !important;
-        transform: scale(1.18) !important;
-    }
-    [class*="st-key-btn_orb_"] button:disabled {
-        opacity: 0.35 !important;
-    }
-
-    /* Undo & Clear Buttons: Pure White Icon, High Contrast */
-    .st-key-btn_undo button,
-    .st-key-btn_clear button {
-        background: rgba(255, 255, 255, 0.16) !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-        color: #FFFFFF !important;
-        min-height: 52px !important;
-        padding: 0 !important;
-    }
-    .st-key-btn_undo button p,
-    .st-key-btn_clear button p {
-        color: #FFFFFF !important;
-        font-size: 1.45rem !important;
-        font-weight: 700 !important;
-        margin: 0 !important;
-    }
-    .st-key-btn_undo button:hover:not(:disabled),
-    .st-key-btn_clear button:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.3) !important;
-        border-color: #FFFFFF !important;
-    }
-    .st-key-btn_undo button:disabled,
-    .st-key-btn_clear button:disabled {
-        background: rgba(255, 255, 255, 0.08) !important;
-        border-color: rgba(255, 255, 255, 0.25) !important;
-    }
-    .st-key-btn_undo button:disabled p,
-    .st-key-btn_clear button:disabled p {
-        color: rgba(255, 255, 255, 0.55) !important;
-    }
-
-    /* Animated Shimmer Cast Sequence Button (Direct key target) */
-    @keyframes shimmer {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-    }
-    .st-key-btn_submit button {
-        background: linear-gradient(90deg, #6D28D9, #9333EA, #059669, #7C3AED) !important;
-        background-size: 300% 300% !important;
-        animation: shimmer 4.5s ease infinite !important;
-        border: 1.5px solid #10B981 !important;
-        color: #FFFFFF !important;
-        min-height: 52px !important;
-        border-radius: 28px !important;
-        box-shadow: 0 0 18px rgba(147, 51, 234, 0.45) !important;
-    }
-    .st-key-btn_submit button p {
-        color: #FFFFFF !important;
-        font-size: 0.95rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 1.5px !important;
-        text-transform: uppercase !important;
-        margin: 0 !important;
-    }
-    .st-key-btn_submit button:disabled {
-        background: rgba(124, 58, 237, 0.28) !important;
-        border-color: rgba(192, 132, 252, 0.35) !important;
-        animation: none !important;
-        box-shadow: none !important;
-    }
-    .st-key-btn_submit button:disabled p {
-        color: rgba(255, 255, 255, 0.6) !important;
-    }
-
-    /* Icon-Only Reset Button below Cast Sequence */
-    .st-key-btn_reset_bottom button {
-        background: rgba(255, 255, 255, 0.1) !important;
-        border: 1px solid rgba(192, 132, 252, 0.38) !important;
-        color: #FFFFFF !important;
-        min-height: 44px !important;
-        border-radius: 12px !important;
-        margin-top: 4px !important;
-    }
-    .st-key-btn_reset_bottom button p {
-        color: #FFFFFF !important;
-        font-size: 1.4rem !important;
-        margin: 0 !important;
-    }
-    .st-key-btn_reset_bottom button:hover {
-        border-color: #10B981 !important;
-        background: rgba(255, 255, 255, 0.2) !important;
-    }
-
-    /* Win / Lose Banners */
-    .banner-win {
-        background: linear-gradient(135deg, rgba(76, 29, 149, 0.9), rgba(4, 120, 87, 0.9));
-        border: 1px solid #10B981;
-        color: #ECFDF5;
-        padding: 16px;
-        border-radius: 16px;
-        text-align: center;
-        font-size: 1.1rem;
-        font-weight: 700;
-        margin: 12px 0;
-    }
-    .banner-lose {
-        background: linear-gradient(135deg, rgba(59, 7, 100, 0.9), rgba(127, 29, 29, 0.9));
-        border: 1px solid #F87171;
-        color: #FEE2E2;
-        padding: 16px;
-        border-radius: 16px;
-        text-align: center;
-        font-size: 1.1rem;
-        font-weight: 700;
-        margin: 12px 0;
-    }
-
-    /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
-    div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]),
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        gap: 6px !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {
-        min-width: 0 !important;
-    }
-
-    /* Mobile Responsive Rules */
-    @media (max-width: 768px) {
-        .block-container {
-            padding-left: 0.6rem !important;
-            padding-right: 0.6rem !important;
-            padding-top: 2.2rem !important;
-        }
-        .game-title {
-            font-size: 1.85rem;
-            letter-spacing: 2px;
-        }
-        .subtitle {
-            font-size: 0.8rem;
-        }
-        .orb {
-            width: 28px !important;
-            height: 28px !important;
-        }
-        .orb-empty,
-        .orb-preview {
-            width: 34px !important;
-            height: 34px !important;
-        }
-        [class*="st-key-btn_orb_"] button p {
-            font-size: 2rem !important;
-        }
-        .st-key-btn_undo button,
-        .st-key-btn_clear button,
-        .st-key-btn_submit button {
-            min-height: 46px !important;
-        }
-        .st-key-btn_submit button p {
-            font-size: 0.82rem !important;
-            letter-spacing: 1px !important;
-        }
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# 4. Color Palette
 COLORS = {
     "Crimson":  ("#E11D48", "🔴"),
     "Azure":    ("#2563EB", "🔵"),
@@ -570,12 +103,6 @@ COLORS = {
     "Cyan":     ("#0891B2", "🩵"),
     "Obsidian": ("#334155", "⚫"),
 }
-
-# 5. Session State Initialization
-def init_stats():
-    st.session_state.setdefault("best_score", 0)
-    st.session_state.setdefault("last_score", 0)
-    st.session_state.setdefault("wins", 0)
 
 def init_game(mode_key="classic"):
     init_stats()
@@ -601,6 +128,515 @@ if "lang" not in st.session_state:
     st.session_state.lang = "EN"
 init_stats()
 
+# Font family switch for TC & SC
+is_cjk = st.session_state.lang in ("TC", "SC")
+font_import = (
+    "@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap');"
+    if is_cjk else ""
+)
+body_font = "'Noto Sans SC', sans-serif" if is_cjk else "inherit"
+
+# 4. CSS
+st.markdown(f"""
+<style>
+    {font_import}
+
+    html, body, .stApp, .stMarkdown, .stButton button, [data-testid="stSidebar"] {{
+        font-family: {body_font};
+    }}
+
+    /* Keep header transparent so the left sidebar toggle icon stays clickable,
+       while hiding Fork / GitHub / MainMenu / Footer */
+    header[data-testid="stHeader"] {{
+        background: transparent !important;
+    }}
+    [data-testid="stToolbarActions"],
+    #MainMenu,
+    footer {{
+        display: none !important;
+        visibility: hidden !important;
+    }}
+
+    /* White Menu Toggle Icons (keyboard_double_arrow_right / keyboard_double_arrow_left) */
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stExpandSidebarButton"] button,
+    [data-testid="collapsedControl"] button,
+    button[kind="headerNoPadding"],
+    [data-testid="stIconMaterial"],
+    header[data-testid="stHeader"] span,
+    header[data-testid="stHeader"] button {{
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+    }}
+    [data-testid="stSidebarCollapseButton"] svg,
+    [data-testid="stExpandSidebarButton"] svg,
+    [data-testid="collapsedControl"] svg,
+    header[data-testid="stHeader"] svg {{
+        fill: #FFFFFF !important;
+        color: #FFFFFF !important;
+        stroke: #FFFFFF !important;
+    }}
+
+    /* Sidebar overlays ON TOP of the page — does NOT push/scale the main content */
+    section[data-testid="stSidebar"] {{
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        z-index: 999999 !important;
+        background: linear-gradient(180deg, #160d2d 0%, #0c0719 100%) !important;
+        border-right: 1px solid rgba(192, 132, 252, 0.28);
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.7) !important;
+    }}
+    section[data-testid="stSidebar"][aria-expanded="false"] {{
+        transform: translateX(-100%) !important;
+        box-shadow: none !important;
+    }}
+    section[data-testid="stSidebar"] .stMarkdown h3 {{
+        color: #C084FC;
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 1rem;
+        margin-bottom: 0.4rem;
+    }}
+    /* How to read the runes content -> PURE WHITE */
+    section[data-testid="stSidebar"] .stMarkdown p,
+    section[data-testid="stSidebar"] .stMarkdown li,
+    section[data-testid="stSidebar"] .stMarkdown strong,
+    section[data-testid="stSidebar"] .stMarkdown em {{
+        color: #FFFFFF !important;
+    }}
+
+    /* Prevent main app container from shifting when sidebar opens */
+    div[data-testid="stAppViewContainer"] > section.main,
+    div[data-testid="stMain"] {{
+        margin-left: 0 !important;
+        width: 100% !important;
+    }}
+
+    /* Animated Mystical Background */
+    @keyframes bgDrift {{
+        0% {{ background-position: 0% 0%; }}
+        50% {{ background-position: 100% 100%; }}
+        100% {{ background-position: 0% 0%; }}
+    }}
+    .stApp {{
+        background:
+            radial-gradient(circle at 20% 15%, rgba(124, 58, 237, 0.2) 0%, transparent 45%),
+            radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
+            radial-gradient(circle at top, #1b1035 0%, #0d0918 55%, #06040b 100%);
+        background-size: 160% 160%;
+        animation: bgDrift 18s ease-in-out infinite;
+        color: #E6DFF5;
+    }}
+    .block-container {{
+        max-width: 1060px;
+        padding-top: 1.5rem !important;
+        padding-bottom: 2rem !important;
+    }}
+
+    /* Arcane Title Glow */
+    @keyframes arcaneGlow {{
+        0%   {{ text-shadow: 0 0 10px rgba(124, 58, 237, 0.55); }}
+        50%  {{ text-shadow: 0 0 20px rgba(192, 132, 252, 0.75), 0 0 32px rgba(16, 185, 129, 0.35); }}
+        100% {{ text-shadow: 0 0 10px rgba(124, 58, 237, 0.55); }}
+    }}
+    .game-title {{
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: 4px;
+        color: #F5E6FF;
+        animation: arcaneGlow 4s infinite ease-in-out;
+        margin: 0.1rem 0 0.15rem 0;
+    }}
+    .subtitle {{
+        text-align: center;
+        color: #B4A2D6;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        margin-bottom: 0.9rem;
+    }}
+
+    /* Stats Bar (3 columns: Score / Best / Wins) */
+    .stats-bar {{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 0.4rem 0 1.2rem 0;
+    }}
+    .stat-card {{
+        background: rgba(24, 15, 45, 0.65);
+        border: 1px solid rgba(192, 132, 252, 0.2);
+        border-radius: 12px;
+        padding: 8px 10px;
+        text-align: center;
+    }}
+    .stat-label {{
+        font-size: 0.68rem;
+        color: #A78BFA;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }}
+    .stat-value {{
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #F3E8FF;
+        margin-top: 2px;
+    }}
+
+    .section-heading {{
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        color: #C084FC;
+        text-transform: uppercase;
+        margin-bottom: 0.6rem;
+    }}
+
+    /* History Cards */
+    @keyframes slideIn {{
+        from {{ opacity: 0; transform: translateY(-8px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    .board-row {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(24, 15, 45, 0.72);
+        border: 1px solid rgba(192, 132, 252, 0.2);
+        border-radius: 14px;
+        padding: 9px 14px;
+        margin-bottom: 8px;
+        animation: slideIn 0.35s ease-out forwards;
+    }}
+    .empty-history {{
+        background: rgba(24, 15, 45, 0.35);
+        border: 1px dashed rgba(192, 132, 252, 0.28);
+        border-radius: 14px;
+        padding: 26px 16px;
+        text-align: center;
+        color: #8B7AA8;
+        font-size: 0.9rem;
+    }}
+
+    /* Inline Orb Rows */
+    .orb-row,
+    .preview-row {{
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }}
+    @keyframes popIn {{
+        0% {{ transform: scale(0.3); opacity: 0; }}
+        70% {{ transform: scale(1.12); }}
+        100% {{ transform: scale(1); opacity: 1; }}
+    }}
+    .orb {{
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }}
+    .orb-empty {{
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+        border: 1.5px dashed rgba(192, 132, 252, 0.45);
+        background: rgba(255, 255, 255, 0.03);
+    }}
+    .orb-preview {{
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+        border: 2px solid rgba(255, 255, 255, 0.55);
+        animation: popIn 0.25s ease-out forwards;
+    }}
+
+    /* Clean Preview Tray */
+    .preview-altar {{
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(192, 132, 252, 0.32);
+        border-radius: 18px;
+        padding: 16px 14px 18px 14px;
+        margin: 8px 0 18px 0;
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }}
+    .altar-header {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 0 4px;
+    }}
+    .altar-label {{
+        font-size: 0.72rem;
+        letter-spacing: 1.8px;
+        color: #10B981;
+        text-transform: uppercase;
+        font-weight: 700;
+    }}
+    .altar-count {{
+        font-size: 0.75rem;
+        color: #B4A2D6;
+        background: rgba(124, 58, 237, 0.25);
+        padding: 2px 8px;
+        border-radius: 20px;
+    }}
+
+    /* Feedback Peg Cluster */
+    .feedback-grid {{
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+        background: rgba(6, 3, 14, 0.65);
+        padding: 6px 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        flex-shrink: 0;
+    }}
+    .feedback-grid-5 {{
+        grid-template-columns: repeat(3, 1fr);
+    }}
+    .hint-peg {{
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: inline-block;
+    }}
+    .hint-exact {{ background: #10B981; }}
+    .hint-partial {{ background: #E2E8F0; }}
+    .hint-empty {{ background: rgba(255, 255, 255, 0.14); }}
+    .row-num {{
+        font-weight: 700;
+        color: #9F86C0;
+        min-width: 26px;
+        font-size: 0.88rem;
+    }}
+
+    /* Base Button Style */
+    div.stButton > button {{
+        border-radius: 12px;
+        border: 1px solid rgba(192, 132, 252, 0.35);
+        background: rgba(42, 26, 74, 0.88);
+        color: #FFFFFF;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }}
+    div.stButton > button:hover {{
+        border-color: #10B981;
+        background: rgba(58, 36, 102, 0.96);
+        transform: translateY(-1px);
+    }}
+    div.stButton > button:active {{
+        transform: scale(0.95);
+    }}
+
+    /* Orb Picker Buttons: NO border, NO background, NO padding, BIGGER icon */
+    [class*="st-key-btn_orb_"] button {{
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        line-height: 1.1 !important;
+    }}
+    [class*="st-key-btn_orb_"] button p {{
+        font-size: 2.55rem !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }}
+    [class*="st-key-btn_orb_"] button:hover {{
+        background: transparent !important;
+        border: none !important;
+        transform: scale(1.18) !important;
+    }}
+    [class*="st-key-btn_orb_"] button:disabled {{
+        opacity: 0.35 !important;
+    }}
+
+    /* Undo & Clear Buttons: Pure White Icon, High Contrast */
+    .st-key-btn_undo button,
+    .st-key-btn_clear button {{
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+        color: #FFFFFF !important;
+        min-height: 52px !important;
+        padding: 0 !important;
+    }}
+    .st-key-btn_undo button p,
+    .st-key-btn_clear button p {{
+        color: #FFFFFF !important;
+        font-size: 1.45rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+    }}
+    .st-key-btn_undo button:hover:not(:disabled),
+    .st-key-btn_clear button:hover:not(:disabled) {{
+        background: rgba(255, 255, 255, 0.3) !important;
+        border-color: #FFFFFF !important;
+    }}
+    .st-key-btn_undo button:disabled,
+    .st-key-btn_clear button:disabled {{
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+    }}
+    .st-key-btn_undo button:disabled p,
+    .st-key-btn_clear button:disabled p {{
+        color: rgba(255, 255, 255, 0.55) !important;
+    }}
+
+    /* Animated Shimmer Cast Sequence Button */
+    @keyframes shimmer {{
+        0% {{ background-position: 0% 50%; }}
+        50% {{ background-position: 100% 50%; }}
+        100% {{ background-position: 0% 50%; }}
+    }}
+    .st-key-btn_submit button {{
+        background: linear-gradient(90deg, #6D28D9, #9333EA, #059669, #7C3AED) !important;
+        background-size: 300% 300% !important;
+        animation: shimmer 4.5s ease infinite !important;
+        border: 1.5px solid #10B981 !important;
+        color: #FFFFFF !important;
+        min-height: 52px !important;
+        border-radius: 28px !important;
+        box-shadow: 0 0 18px rgba(147, 51, 234, 0.45) !important;
+    }}
+    .st-key-btn_submit button p {{
+        color: #FFFFFF !important;
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 1.5px !important;
+        text-transform: uppercase !important;
+        margin: 0 !important;
+    }}
+    .st-key-btn_submit button:disabled {{
+        background: rgba(124, 58, 237, 0.28) !important;
+        border-color: rgba(192, 132, 252, 0.35) !important;
+        animation: none !important;
+        box-shadow: none !important;
+    }}
+    .st-key-btn_submit button:disabled p {{
+        color: rgba(255, 255, 255, 0.6) !important;
+    }}
+
+    /* Icon-Only Reset Button below Cast Sequence */
+    .st-key-btn_reset_bottom button {{
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 1px solid rgba(192, 132, 252, 0.38) !important;
+        color: #FFFFFF !important;
+        min-height: 44px !important;
+        border-radius: 12px !important;
+        margin-top: 4px !important;
+    }}
+    .st-key-btn_reset_bottom button p {{
+        color: #FFFFFF !important;
+        font-size: 1.4rem !important;
+        margin: 0 !important;
+    }}
+    .st-key-btn_reset_bottom button:hover {{
+        border-color: #10B981 !important;
+        background: rgba(255, 255, 255, 0.2) !important;
+    }}
+
+    /* Win / Lose Banners */
+    .banner-win {{
+        background: linear-gradient(135deg, rgba(76, 29, 149, 0.9), rgba(4, 120, 87, 0.9));
+        border: 1px solid #10B981;
+        color: #ECFDF5;
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 12px 0;
+    }}
+    .banner-lose {{
+        background: linear-gradient(135deg, rgba(59, 7, 100, 0.9), rgba(127, 29, 29, 0.9));
+        border: 1px solid #F87171;
+        color: #FEE2E2;
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 12px 0;
+    }}
+
+    /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
+    div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {{
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {{
+        min-width: 0 !important;
+    }}
+
+    /* Mobile Responsive Rules */
+    @media (max-width: 768px) {{
+        .block-container {{
+            padding-left: 0.6rem !important;
+            padding-right: 0.6rem !important;
+            padding-top: 2.2rem !important;
+        }}
+        .game-title {{
+            font-size: 1.85rem;
+            letter-spacing: 2px;
+        }}
+        .subtitle {{
+            font-size: 0.8rem;
+        }}
+        /* Put Preview & Select Balls ON TOP, History Board BELOW on mobile */
+        div[data-testid="stHorizontalBlock"]:has(.preview-altar),
+        div[data-testid="stHorizontalBlock"]:has(.banner-win),
+        div[data-testid="stHorizontalBlock"]:has(.banner-lose) {{
+            display: flex !important;
+            flex-direction: column-reverse !important;
+            gap: 1.2rem !important;
+        }}
+        .orb {{
+            width: 28px !important;
+            height: 28px !important;
+        }}
+        .orb-empty,
+        .orb-preview {{
+            width: 34px !important;
+            height: 34px !important;
+        }}
+        [class*="st-key-btn_orb_"] button p {{
+            font-size: 2rem !important;
+        }}
+        .st-key-btn_undo button,
+        .st-key-btn_clear button,
+        .st-key-btn_submit button {{
+            min-height: 46px !important;
+        }}
+        .st-key-btn_submit button p {{
+            font-size: 0.82rem !important;
+            letter-spacing: 1px !important;
+        }}
+    }}
+</style>
+""", unsafe_allow_html=True)
+
+# 5. Scoring Helpers
 def evaluate_guess(secret, guess):
     exact = sum(s == g for s, g in zip(secret, guess))
     secret_rem = [s for s, g in zip(secret, guess) if s != g]
@@ -662,7 +698,8 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# 9. Main Layout: Left = History, Right = Preview & Controls
+# 9. Main Layout: Left = History (DESC order), Right = Preview & Controls
+# (On mobile CSS swaps them via column-reverse so Preview & Orbs appear on top)
 col_history, col_control = st.columns([1.15, 1], gap="large")
 
 with col_history:
@@ -671,7 +708,9 @@ with col_history:
         st.markdown(f'<div class="empty-history">{t["no_history"]}</div>', unsafe_allow_html=True)
     else:
         grid_cls = "feedback-grid feedback-grid-5" if st.session_state.code_len == 5 else "feedback-grid"
-        for idx, entry in enumerate(st.session_state.history, start=1):
+        total = len(st.session_state.history)
+        for offset, entry in enumerate(reversed(st.session_state.history)):
+            idx = total - offset
             orbs_html = "".join(
                 f'<span class="orb" style="background:radial-gradient(circle at 30% 30%, #ffffff66, {COLORS[c][0]} 70%); '
                 f'animation-delay:{i*0.05}s;"></span>'
@@ -728,7 +767,7 @@ with col_control:
         </div>
         """, unsafe_allow_html=True)
 
-        # Single-Row Borderless, Zero-Padding Orb Picker (No "Choose an orb" label)
+        # Single-Row Borderless, Zero-Padding Orb Picker
         orb_cols = st.columns(len(st.session_state.available_colors))
         for idx, color_name in enumerate(st.session_state.available_colors):
             _, emoji = COLORS[color_name]
