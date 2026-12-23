@@ -1,17 +1,23 @@
 import streamlit as st
 import random
-import time
 
-# 1. Page Config
-st.set_page_config(page_title="Mastermind", page_icon="🔮", layout="wide")
+# 1. Page Config (Sidebar collapsed by default, opens via top-left toggle icon)
+st.set_page_config(
+    page_title="Mastermind",
+    page_icon="🔮",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 # 2. Translations (EN / TC / SC)
 TEXT = {
     "EN": {
         "subtitle": "Unseal the hidden sequence before the stars align",
+        "menu_mode": "Game Mode",
+        "menu_lang": "Language",
         "mode_classic": "Classic 4×6",
         "mode_oracle": "Oracle 5×8",
-        "new_game": "✦ New",
+        "reset_game": "↻ Reset Game",
         "how_to_play": "✧ How to read the runes",
         "rules": """
 - **🟢 Green rune:** Right orb in the **exact position**.
@@ -24,19 +30,20 @@ TEXT = {
         "attempts_left": "Attempts",
         "score_label": "Score",
         "best_label": "Best",
-        "time_label": "Time",
         "wins_label": "Wins",
         "preview_label": "Sequence Preview",
         "choose_orb": "Choose an orb",
         "submit": "✦ Cast Sequence ✦",
-        "win_msg": "✨ SEAL BROKEN in {n} tries · +{pts} pts · {sec}s ✨",
+        "win_msg": "✨ SEAL BROKEN in {n} tries · +{pts} pts ✨",
         "lose_msg": "🌑 GAME OVER — Secret Sequence:",
     },
     "TC": {
         "subtitle": "在星象排列完成前解開隱藏密碼",
+        "menu_mode": "遊戲模式",
+        "menu_lang": "語言",
         "mode_classic": "經典 4×6",
         "mode_oracle": "神諭 5×8",
-        "new_game": "✦ 新局",
+        "reset_game": "↻ 重新開始",
         "how_to_play": "✧ 符文提示說明",
         "rules": """
 - **🟢 綠色符文：** 顏色及**位置完全正確**。
@@ -49,19 +56,20 @@ TEXT = {
         "attempts_left": "剩餘次數",
         "score_label": "分數",
         "best_label": "最高分",
-        "time_label": "時間",
         "wins_label": "勝場",
         "preview_label": "組合預覽",
         "choose_orb": "點選寶珠",
         "submit": "✦ 施放組合 ✦",
-        "win_msg": "✨ 封印已解開 · {n} 次 · +{pts} 分 · {sec}秒 ✨",
+        "win_msg": "✨ 封印已解開 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑戰結束 — 正確密碼是：",
     },
     "SC": {
         "subtitle": "在星象排列完成前解开隐藏密码",
+        "menu_mode": "游戏模式",
+        "menu_lang": "语言",
         "mode_classic": "经典 4×6",
         "mode_oracle": "神谕 5×8",
-        "new_game": "✦ 新局",
+        "reset_game": "↻ 重新开始",
         "how_to_play": "✧ 符文提示说明",
         "rules": """
 - **🟢 绿色符文：** 颜色及**位置完全正确**。
@@ -74,29 +82,30 @@ TEXT = {
         "attempts_left": "剩余次数",
         "score_label": "分数",
         "best_label": "最高分",
-        "time_label": "时间",
         "wins_label": "胜场",
         "preview_label": "组合预览",
         "choose_orb": "点选宝珠",
         "submit": "✦ 施放组合 ✦",
-        "win_msg": "✨ 封印已解开 · {n} 次 · +{pts} 分 · {sec}秒 ✨",
+        "win_msg": "✨ 封印已解开 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑战结束 — 正确密码是：",
     },
 }
 
-LANG_LABELS = {"EN": "EN", "TC": "繁", "SC": "简"}
+LANG_LABELS = {"EN": "English", "TC": "繁體中文", "SC": "简体中文"}
 
-# 3. CSS: Clean Glass Preview, Single-Row Orbs, Toggle Pills, Responsive Mobile
+# 3. CSS
 st.markdown("""
 <style>
-    /* Hide Streamlit Top GitHub / Fork Bar & Footer */
-    header[data-testid="stHeader"],
-    [data-testid="stToolbar"],
+    /* Keep header transparent so the left sidebar toggle icon stays clickable,
+       while hiding Fork / GitHub / MainMenu / Footer */
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+    [data-testid="stToolbarActions"],
     #MainMenu,
     footer {
         display: none !important;
         visibility: hidden !important;
-        height: 0 !important;
     }
 
     /* Animated Mystical Background */
@@ -116,8 +125,22 @@ st.markdown("""
     }
     .block-container {
         max-width: 1060px;
-        padding-top: 1rem !important;
+        padding-top: 1.5rem !important;
         padding-bottom: 2rem !important;
+    }
+
+    /* Sidebar Styling */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #160d2d 0%, #0c0719 100%) !important;
+        border-right: 1px solid rgba(192, 132, 252, 0.22);
+    }
+    section[data-testid="stSidebar"] .stMarkdown h3 {
+        color: #C084FC;
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 1rem;
+        margin-bottom: 0.4rem;
     }
 
     /* Arcane Title Glow */
@@ -133,7 +156,7 @@ st.markdown("""
         letter-spacing: 4px;
         color: #F5E6FF;
         animation: arcaneGlow 4s infinite ease-in-out;
-        margin: 0.25rem 0 0.15rem 0;
+        margin: 0.1rem 0 0.15rem 0;
     }
     .subtitle {
         text-align: center;
@@ -143,52 +166,12 @@ st.markdown("""
         margin-bottom: 0.9rem;
     }
 
-    /* Segmented Toggle Menu (Radio styled as modern toggle pills) */
-    div[data-testid="stRadio"] > div {
-        background: rgba(20, 12, 38, 0.85);
-        border: 1px solid rgba(192, 132, 252, 0.28);
-        border-radius: 14px;
-        padding: 4px;
-        gap: 4px;
-        display: inline-flex;
-        flex-wrap: nowrap;
-        width: 100%;
-        justify-content: center;
-    }
-    div[data-testid="stRadio"] label {
-        flex: 1 1 0;
-        justify-content: center;
-        background: transparent;
-        border-radius: 10px;
-        padding: 6px 10px !important;
-        margin: 0 !important;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    div[data-testid="stRadio"] label:hover {
-        background: rgba(192, 132, 252, 0.15);
-    }
-    div[data-testid="stRadio"] label:has(input:checked) {
-        background: linear-gradient(135deg, #6D28D9, #059669);
-        color: #FFFFFF !important;
-    }
-    div[data-testid="stRadio"] label p {
-        font-size: 0.85rem !important;
-        font-weight: 600 !important;
-        color: #E6DFF5 !important;
-        white-space: nowrap;
-    }
-    /* Hide default radio circle */
-    div[data-testid="stRadio"] label > div:first-child {
-        display: none !important;
-    }
-
-    /* Stats Bar */
+    /* Stats Bar (3 columns: Score / Best / Wins) */
     .stats-bar {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 10px;
-        margin: 0.4rem 0 1rem 0;
+        margin: 0.4rem 0 1.2rem 0;
     }
     .stat-card {
         background: rgba(24, 15, 45, 0.65);
@@ -204,7 +187,7 @@ st.markdown("""
         text-transform: uppercase;
     }
     .stat-value {
-        font-size: 1.1rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: #F3E8FF;
         margin-top: 2px;
@@ -286,7 +269,7 @@ st.markdown("""
         animation: popIn 0.25s ease-out forwards;
     }
 
-    /* Redesigned Clean Preview Tray (No heavy muddy shadow) */
+    /* Clean Preview Tray */
     .preview-altar {
         background: rgba(255, 255, 255, 0.035);
         border: 1px solid rgba(192, 132, 252, 0.32);
@@ -348,44 +331,100 @@ st.markdown("""
         font-size: 0.88rem;
     }
 
-    /* Orb & Icon Buttons */
+    /* Base Button Style */
     div.stButton > button {
         border-radius: 12px;
-        border: 1px solid rgba(192, 132, 252, 0.3);
-        background: rgba(32, 20, 58, 0.78);
-        color: #F3E8FF;
-        font-size: 1.45rem;
-        min-height: 50px;
-        padding: 0.2rem 0.25rem;
+        border: 1px solid rgba(192, 132, 252, 0.35);
+        background: rgba(42, 26, 74, 0.88);
+        color: #FFFFFF;
         font-weight: 600;
         transition: all 0.2s ease;
     }
     div.stButton > button:hover {
         border-color: #10B981;
-        background: rgba(46, 29, 82, 0.95);
-        transform: translateY(-2px);
+        background: rgba(58, 36, 102, 0.96);
+        transform: translateY(-1px);
     }
     div.stButton > button:active {
-        transform: scale(0.94);
+        transform: scale(0.95);
     }
 
-    /* Animated Shimmer Submit Button */
+    /* Orb Strip Buttons: NO border, NO background box, BIGGER icon */
+    div.orb-strip div.stButton > button {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: 2.35rem !important;
+        min-height: 54px !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+    }
+    div.orb-strip div.stButton > button:hover {
+        background: transparent !important;
+        border: none !important;
+        transform: scale(1.18) !important;
+    }
+    div.orb-strip div.stButton > button:disabled {
+        opacity: 0.35 !important;
+    }
+
+    /* Action Row: High-Contrast Undo & Clear Buttons */
+    div.action-row div.stButton > button {
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+        color: #FFFFFF !important;
+        font-size: 1.35rem !important;
+        font-weight: 700 !important;
+        min-height: 52px !important;
+        padding: 0 !important;
+    }
+    div.action-row div.stButton > button:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.28) !important;
+        border-color: #FFFFFF !important;
+    }
+    div.action-row div.stButton > button:disabled {
+        background: rgba(255, 255, 255, 0.06) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    /* Animated Shimmer Submit Button (Cast Sequence) */
     @keyframes shimmer {
         0% { background-position: 0% 50%; }
         50% { background-position: 100% 50%; }
         100% { background-position: 0% 50%; }
     }
-    div.stButton > button[kind="primary"] {
-        background: linear-gradient(90deg, #6D28D9, #9333EA, #059669, #7C3AED);
-        background-size: 300% 300%;
-        animation: shimmer 4.5s ease infinite;
-        border: 1px solid rgba(16, 185, 129, 0.8);
-        color: #FFFFFF;
-        font-size: 1rem;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        min-height: 52px;
-        border-radius: 28px;
+    div.action-row div.stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #6D28D9, #9333EA, #059669, #7C3AED) !important;
+        background-size: 300% 300% !important;
+        animation: shimmer 4.5s ease infinite !important;
+        border: 1px solid rgba(16, 185, 129, 0.9) !important;
+        color: #FFFFFF !important;
+        font-size: 0.95rem !important;
+        letter-spacing: 1.5px !important;
+        text-transform: uppercase !important;
+        min-height: 52px !important;
+        border-radius: 28px !important;
+    }
+    div.action-row div.stButton > button[kind="primary"]:disabled {
+        background: rgba(124, 58, 237, 0.28) !important;
+        border-color: rgba(192, 132, 252, 0.25) !important;
+        color: rgba(255, 255, 255, 0.5) !important;
+        animation: none !important;
+    }
+
+    /* Reset Button below Cast Sequence */
+    div.reset-row div.stButton > button {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(192, 132, 252, 0.35) !important;
+        color: #E6DFF5 !important;
+        font-size: 0.9rem !important;
+        min-height: 42px !important;
+        border-radius: 12px !important;
+    }
+    div.reset-row div.stButton > button:hover {
+        border-color: #10B981 !important;
+        color: #FFFFFF !important;
     }
 
     /* Win / Lose Banners */
@@ -412,12 +451,25 @@ st.markdown("""
         margin: 12px 0;
     }
 
+    /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
+    div.orb-strip [data-testid="stHorizontalBlock"],
+    div.action-row [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+    div.orb-strip [data-testid="column"],
+    div.action-row [data-testid="column"] {
+        min-width: 0 !important;
+    }
+
     /* Mobile Responsive Rules */
     @media (max-width: 768px) {
         .block-container {
-            padding-left: 0.65rem !important;
-            padding-right: 0.65rem !important;
-            padding-top: 0.6rem !important;
+            padding-left: 0.6rem !important;
+            padding-right: 0.6rem !important;
+            padding-top: 2.2rem !important;
         }
         .game-title {
             font-size: 1.85rem;
@@ -425,23 +477,6 @@ st.markdown("""
         }
         .subtitle {
             font-size: 0.8rem;
-        }
-        .stats-bar {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-        }
-        /* Keep orb-row and icon-row strictly horizontal on mobile */
-        div[data-testid="stHorizontalBlock"] {
-            gap: 0.28rem !important;
-        }
-        .orb-strip div[data-testid="stHorizontalBlock"],
-        div.action-row div[data-testid="stHorizontalBlock"] {
-            flex-wrap: nowrap !important;
-        }
-        .orb-strip div[data-testid="column"],
-        div.action-row div[data-testid="column"] {
-            min-width: 0 !important;
-            flex: 1 1 0% !important;
         }
         .orb {
             width: 28px !important;
@@ -452,10 +487,18 @@ st.markdown("""
             width: 34px !important;
             height: 34px !important;
         }
-        div.stButton > button {
-            font-size: 1.25rem !important;
+        div.orb-strip div.stButton > button {
+            font-size: 1.75rem !important;
             min-height: 44px !important;
-            padding: 0.1rem !important;
+        }
+        div.action-row div.stButton > button {
+            font-size: 1.15rem !important;
+            min-height: 46px !important;
+        }
+        div.action-row div.stButton > button[kind="primary"] {
+            font-size: 0.82rem !important;
+            letter-spacing: 1px !important;
+            min-height: 46px !important;
         }
     }
 </style>
@@ -478,7 +521,6 @@ def init_stats():
     st.session_state.setdefault("best_score", 0)
     st.session_state.setdefault("last_score", 0)
     st.session_state.setdefault("wins", 0)
-    st.session_state.setdefault("best_time", None)
 
 def init_game(mode_key="classic"):
     init_stats()
@@ -497,8 +539,6 @@ def init_game(mode_key="classic"):
     st.session_state.current_draft = []
     st.session_state.game_over = False
     st.session_state.won = False
-    st.session_state.start_time = time.time()
-    st.session_state.elapsed_time = None
 
 if "secret" not in st.session_state:
     init_game()
@@ -517,55 +557,39 @@ def evaluate_guess(secret, guess):
             secret_rem.remove(g)
     return exact, partial
 
-def calc_score(mode_key, turns_used, max_turns, elapsed_sec):
+def calc_score(mode_key, turns_used, max_turns):
     base = 1000 if mode_key == "classic" else 1600
     attempt_bonus = (max_turns - turns_used) * (150 if mode_key == "classic" else 200)
-    speed_bonus = max(0, int(300 - elapsed_sec * 2))
-    return base + attempt_bonus + speed_bonus
-
-# 6. Top Controls: Toggle Menu List (Mode | Lang | New Game)
-top_mode, top_lang, top_reset = st.columns([2.2, 1.5, 1.1])
-
-with top_lang:
-    selected_lang = st.radio(
-        "Lang",
-        options=["EN", "TC", "SC"],
-        format_func=lambda k: LANG_LABELS[k],
-        index=["EN", "TC", "SC"].index(st.session_state.lang),
-        horizontal=True,
-        label_visibility="collapsed"
-    )
-    st.session_state.lang = selected_lang
+    return base + attempt_bonus
 
 t = TEXT[st.session_state.lang]
 
-with top_mode:
-    mode_options = {"classic": t["mode_classic"], "oracle": t["mode_oracle"]}
-    selected_mode = st.radio(
-        "Mode",
-        options=list(mode_options.keys()),
-        format_func=lambda k: mode_options[k],
-        index=0 if st.session_state.mode_key == "classic" else 1,
-        horizontal=True,
-        label_visibility="collapsed"
-    )
-    if selected_mode != st.session_state.mode_key:
-        init_game(selected_mode)
-        st.rerun()
+# 6. Left Sidebar Menu (No radio buttons — clean toggle buttons)
+with st.sidebar:
+    st.markdown(f"### 🔮 {t['menu_mode']}")
+    for m_key, m_label in [("classic", t["mode_classic"]), ("oracle", t["mode_oracle"])]:
+        btn_type = "primary" if st.session_state.mode_key == m_key else "secondary"
+        if st.button(m_label, key=f"mode_{m_key}", type=btn_type, use_container_width=True):
+            if st.session_state.mode_key != m_key:
+                init_game(m_key)
+                st.rerun()
 
-with top_reset:
-    if st.button(t["new_game"], use_container_width=True):
-        init_game(st.session_state.mode_key)
-        st.rerun()
+    st.markdown(f"### 🌐 {t['menu_lang']}")
+    for l_key, l_label in LANG_LABELS.items():
+        btn_type = "primary" if st.session_state.lang == l_key else "secondary"
+        if st.button(l_label, key=f"lang_{l_key}", type=btn_type, use_container_width=True):
+            if st.session_state.lang != l_key:
+                st.session_state.lang = l_key
+                st.rerun()
+
+    st.markdown(f"### {t['how_to_play']}")
+    st.markdown(t["rules"])
 
 # 7. Title & Subtitle
 st.markdown('<div class="game-title">🔮 MASTERMIND</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="subtitle">{t["subtitle"]}</div>', unsafe_allow_html=True)
 
-# 8. Stats Bar
-live_sec = int(st.session_state.elapsed_time if st.session_state.elapsed_time is not None else (time.time() - st.session_state.start_time))
-best_time_str = f"{int(st.session_state.best_time)}s" if st.session_state.best_time is not None else "—"
-
+# 8. Stats Bar (Time removed)
 st.markdown(f"""
 <div class="stats-bar">
     <div class="stat-card">
@@ -577,18 +601,11 @@ st.markdown(f"""
         <div class="stat-value">{st.session_state.best_score}</div>
     </div>
     <div class="stat-card">
-        <div class="stat-label">{t["time_label"]}</div>
-        <div class="stat-value">{live_sec}s <span style="font-size:0.75rem;color:#8B7AA8;">({best_time_str})</span></div>
-    </div>
-    <div class="stat-card">
         <div class="stat-label">{t["wins_label"]}</div>
         <div class="stat-value">{st.session_state.wins}</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
-
-with st.expander(t["how_to_play"]):
-    st.markdown(t["rules"])
 
 # 9. Main Layout: Left = History, Right = Preview & Controls
 col_history, col_control = st.columns([1.15, 1], gap="large")
@@ -626,7 +643,7 @@ with col_control:
         )
         if st.session_state.won:
             st.markdown(
-                f'<div class="banner-win">{t["win_msg"].format(n=len(st.session_state.history), pts=st.session_state.last_score, sec=int(st.session_state.elapsed_time))}</div>',
+                f'<div class="banner-win">{t["win_msg"].format(n=len(st.session_state.history), pts=st.session_state.last_score)}</div>',
                 unsafe_allow_html=True
             )
         else:
@@ -636,7 +653,7 @@ with col_control:
         turns_left = st.session_state.max_turns - len(st.session_state.history)
         st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
 
-        # Clean Redesigned Preview Tray
+        # Preview Tray
         draft = st.session_state.current_draft
         preview_slots = ""
         for i in range(st.session_state.code_len):
@@ -656,7 +673,7 @@ with col_control:
         </div>
         """, unsafe_allow_html=True)
 
-        # Single-Row Orb Picker (All available colors in ONE row)
+        # Single-Row Borderless Orb Picker
         st.markdown(f"<div style='font-size:0.82rem; color:#B4A2D6; margin-bottom:6px;'>{t['choose_orb']}</div>", unsafe_allow_html=True)
         st.markdown('<div class="orb-strip">', unsafe_allow_html=True)
         orb_cols = st.columns(len(st.session_state.available_colors))
@@ -669,7 +686,7 @@ with col_control:
                     st.rerun()
         st.markdown('</div>', unsafe_allow_html=True)
 
-        # Icon-Only Undo / Clear + Submit Button in Clean Action Row
+        # Single-Row Action Bar: Undo | Clear | Cast Sequence
         st.write("")
         st.markdown('<div class="action-row">', unsafe_allow_html=True)
         c_undo, c_clear, c_submit = st.columns([1, 1, 3.2])
@@ -692,25 +709,27 @@ with col_control:
                 })
                 st.session_state.current_draft = []
                 if exact == st.session_state.code_len:
-                    st.session_state.elapsed_time = time.time() - st.session_state.start_time
                     pts = calc_score(
                         st.session_state.mode_key,
                         len(st.session_state.history),
                         st.session_state.max_turns,
-                        st.session_state.elapsed_time
                     )
                     st.session_state.last_score = pts
                     st.session_state.best_score = max(st.session_state.best_score, pts)
                     st.session_state.wins += 1
-                    if st.session_state.best_time is None or st.session_state.elapsed_time < st.session_state.best_time:
-                        st.session_state.best_time = st.session_state.elapsed_time
                     st.session_state.game_over = True
                     st.session_state.won = True
                     st.balloons()
                 elif len(st.session_state.history) >= st.session_state.max_turns:
-                    st.session_state.elapsed_time = time.time() - st.session_state.start_time
                     st.session_state.last_score = 0
                     st.session_state.game_over = True
                     st.session_state.won = False
                 st.rerun()
         st.markdown('</div>', unsafe_allow_html=True)
+
+    # Reset Button directly below Cast Sequence (or win/lose banner)
+    st.markdown('<div class="reset-row">', unsafe_allow_html=True)
+    if st.button(t["reset_game"], key="btn_reset_bottom", use_container_width=True):
+        init_game(st.session_state.mode_key)
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
