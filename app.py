@@ -155,8 +155,8 @@ st.markdown("""
         100% { transform: scale(1); opacity: 1; }
     }
     .orb {
-        width: 34px;
-        height: 34px;
+        width: 42px;
+        height: 42px;
         border-radius: 50%;
         display: inline-block;
         margin-right: 8px;
@@ -164,8 +164,8 @@ st.markdown("""
         animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
     .orb-empty {
-        width: 40px;
-        height: 40px;
+        width: 46px;
+        height: 46px;
         border-radius: 50%;
         display: inline-block;
         margin: 0 6px;
@@ -174,8 +174,8 @@ st.markdown("""
         box-shadow: inset 0 0 10px rgba(124, 58, 237, 0.25);
     }
     .orb-preview {
-        width: 40px;
-        height: 40px;
+        width: 46px;
+        height: 46px;
         border-radius: 50%;
         display: inline-block;
         margin: 0 6px;
@@ -236,11 +236,13 @@ st.markdown("""
 
     /* Custom Styled Buttons */
     div.stButton > button {
-        border-radius: 12px;
+        border-radius: 14px;
         border: 1px solid rgba(192, 132, 252, 0.35);
         background: rgba(32, 20, 58, 0.8);
         color: #F3E8FF;
-        font-size: 1.25rem;
+        font-size: 2.1rem;
+        min-height: 64px;
+        padding: 0.4rem 0;
         font-weight: 600;
         transition: all 0.25s ease;
     }
