@@ -153,14 +153,27 @@ body_font = "'Noto Sans SC', sans-serif" if is_cjk else "inherit"
 # 5. CSS
 st.markdown(f"""
 <style>
-    /* 1) Override Streamlit's default Source Sans with Noto Sans SC */
+    /* 1) Override Source Sans with Noto Sans SC, EXCEPT Material Icons */
     {font_import}
 
-    html, body, .stApp, .stApp *,
+    html, body, .stApp,
     .stMarkdown, .stMarkdown p, .stMarkdown li, .stMarkdown span,
     .stButton button, .stButton button p,
-    [data-testid="stSidebar"], [data-testid="stSidebar"] * {{
+    [data-testid="stSidebar"] .stMarkdown,
+    [data-testid="stSidebar"] .stMarkdown p,
+    [data-testid="stSidebar"] .stMarkdown li,
+    [data-testid="stSidebar"] button p {{
         font-family: {body_font} !important;
+    }}
+
+    /* Restore Material Symbols font for Streamlit icons */
+    [data-testid="stIconMaterial"],
+    [data-testid="stSidebarCollapseButton"] span,
+    [data-testid="stExpandSidebarButton"] span,
+    [data-testid="collapsedControl"] span,
+    header[data-testid="stHeader"] [data-testid="stIconMaterial"] {{
+        font-family: "Material Symbols Rounded" !important;
+        color: #FFFFFF !important;
     }}
 
     /* Keep header transparent so the left sidebar toggle icon stays clickable,
@@ -180,8 +193,6 @@ st.markdown(f"""
     [data-testid="stExpandSidebarButton"] button,
     [data-testid="collapsedControl"] button,
     button[kind="headerNoPadding"],
-    [data-testid="stIconMaterial"],
-    header[data-testid="stHeader"] span,
     header[data-testid="stHeader"] button {{
         color: #FFFFFF !important;
         fill: #FFFFFF !important;
@@ -250,6 +261,8 @@ st.markdown(f"""
     }}
     .block-container {{
         max-width: 1060px;
+        width: 100%;
+        box-sizing: border-box;
         padding-top: 1.5rem !important;
         padding-bottom: 2rem !important;
     }}
@@ -279,6 +292,8 @@ st.markdown(f"""
 
     /* Stats Bar (3 columns: Score / Best / Wins) */
     .stats-bar {{
+        width: 100%;
+        box-sizing: border-box;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 10px;
@@ -312,12 +327,14 @@ st.markdown(f"""
         margin-bottom: 0.6rem;
     }}
 
-    /* History Cards (align-items: flex-start) */
+    /* History Cards (align-items: flex-start, 100% responsive width) */
     @keyframes slideIn {{
         from {{ opacity: 0; transform: translateY(-8px); }}
         to {{ opacity: 1; transform: translateY(0); }}
     }}
     .board-row {{
+        width: 100%;
+        box-sizing: border-box;
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
@@ -329,6 +346,8 @@ st.markdown(f"""
         animation: slideIn 0.35s ease-out forwards;
     }}
     .empty-history {{
+        width: 100%;
+        box-sizing: border-box;
         background: rgba(24, 15, 45, 0.35);
         border: 1px dashed rgba(192, 132, 252, 0.28);
         border-radius: 14px;
@@ -387,9 +406,11 @@ st.markdown(f"""
         animation: popIn 0.25s ease-out forwards;
     }}
 
-    /* Clean Preview Tray (min-width: 330px) */
+    /* Preview Tray: 100% responsive width */
     .preview-altar {{
-        min-width: 330px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
         background: rgba(255, 255, 255, 0.035);
         border: 1px solid rgba(192, 132, 252, 0.32);
         border-radius: 18px;
@@ -578,6 +599,8 @@ st.markdown(f"""
 
     /* Win / Lose Banners */
     .banner-win {{
+        width: 100%;
+        box-sizing: border-box;
         background: linear-gradient(135deg, rgba(76, 29, 149, 0.9), rgba(4, 120, 87, 0.9));
         border: 1px solid #10B981;
         color: #ECFDF5;
@@ -589,6 +612,8 @@ st.markdown(f"""
         margin: 12px 0;
     }}
     .banner-lose {{
+        width: 100%;
+        box-sizing: border-box;
         background: linear-gradient(135deg, rgba(59, 7, 100, 0.9), rgba(127, 29, 29, 0.9));
         border: 1px solid #F87171;
         color: #FEE2E2;
@@ -607,18 +632,22 @@ st.markdown(f"""
         flex-wrap: nowrap !important;
         align-items: center !important;
         gap: 6px !important;
+        width: 100% !important;
     }}
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {{
         min-width: 0 !important;
     }}
 
-    /* Mobile Responsive Rules */
+    /* Mobile Responsive Rules (100% full width) */
     @media (max-width: 768px) {{
         .block-container {{
-            padding-left: 0.6rem !important;
-            padding-right: 0.6rem !important;
-            padding-top: 2.2rem !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+            padding-top: 2.4rem !important;
+            box-sizing: border-box !important;
         }}
         .game-title {{
             font-size: 1.85rem;
@@ -634,6 +663,18 @@ st.markdown(f"""
             display: flex !important;
             flex-direction: column-reverse !important;
             gap: 1.2rem !important;
+            width: 100% !important;
+        }}
+        div[data-testid="stHorizontalBlock"]:has(.preview-altar) > div,
+        div[data-testid="stHorizontalBlock"]:has(.banner-win) > div,
+        div[data-testid="stHorizontalBlock"]:has(.banner-lose) > div {{
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 1 1 100% !important;
+        }}
+        .preview-altar {{
+            width: 100% !important;
+            min-width: 0 !important;
         }}
         .orb {{
             width: 28px !important;
