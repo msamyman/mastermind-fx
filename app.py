@@ -12,6 +12,7 @@ st.set_page_config(
 # 2. Translations (EN / TC / SC)
 TEXT = {
     "EN": {
+        "title": "MASTERMIND",
         "subtitle": "Unseal the hidden sequence before the stars align",
         "menu_mode": "Game Mode",
         "menu_lang": "Language",
@@ -31,13 +32,16 @@ TEXT = {
         "score_label": "Score",
         "best_label": "Best",
         "wins_label": "Wins",
+        "losses_label": "Losses",
         "preview_label": "Sequence Preview",
         "submit": "✦ Cast Sequence ✦",
-        "tips_btn": "tips",
+        "tips_btn": "TIPS",
+        "loss_btn": "Give Up",
         "win_msg": "✨ SEAL BROKEN in {n} tries · +{pts} pts ✨",
         "lose_msg": "🌑 GAME OVER — Secret Sequence:",
     },
     "TC": {
+        "title": "密碼大師",
         "subtitle": "在星象排列完成前解開隱藏密碼",
         "menu_mode": "遊戲模式",
         "menu_lang": "語言",
@@ -57,13 +61,16 @@ TEXT = {
         "score_label": "分數",
         "best_label": "最高分",
         "wins_label": "勝場",
+        "losses_label": "敗場",
         "preview_label": "組合預覽",
         "submit": "✦ 施放組合 ✦",
-        "tips_btn": "tips",
+        "tips_btn": "提示",
+        "loss_btn": "認輸",
         "win_msg": "✨ 封印已解開 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑戰結束 — 正確密碼是：",
     },
     "SC": {
+        "title": "密码大师",
         "subtitle": "在星象排列完成前解开隐藏密码",
         "menu_mode": "游戏模式",
         "menu_lang": "语言",
@@ -83,9 +90,11 @@ TEXT = {
         "score_label": "分数",
         "best_label": "最高分",
         "wins_label": "胜场",
+        "losses_label": "败场",
         "preview_label": "组合预览",
         "submit": "✦ 施放组合 ✦",
-        "tips_btn": "tips",
+        "tips_btn": "提示",
+        "loss_btn": "认输",
         "win_msg": "✨ 封印已解开 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑战结束 — 正确密码是：",
     },
@@ -110,6 +119,7 @@ def init_stats():
     st.session_state.setdefault("best_score", 0)
     st.session_state.setdefault("last_score", 0)
     st.session_state.setdefault("wins", 0)
+    st.session_state.setdefault("losses", 0)
     st.session_state.setdefault("unlimited", False)
 
 def init_game(mode_key="classic"):
@@ -359,12 +369,12 @@ st.markdown(f"""
         margin-bottom: 0.9rem;
     }}
 
-    /* Stats Bar (3 columns: Score / Best / Wins) */
+    /* Stats Bar (4 columns: Score / Best / Wins / Losses) */
     .stats-bar {{
         width: 100%;
         box-sizing: border-box;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 10px;
         margin: 0.4rem 0 1.2rem 0;
     }}
@@ -410,9 +420,9 @@ st.markdown(f"""
         letter-spacing: 0.5px;
     }}
 
-    /* History Cards */
-    @keyframes slideIn {{
-        from {{ opacity: 0; transform: translateY(-8px); }}
+    /* History Cards (animation & shade highlight only on newest top row) */
+    @keyframes slideInTop {{
+        from {{ opacity: 0; transform: translateY(-10px); }}
         to {{ opacity: 1; transform: translateY(0); }}
     }}
     .board-row {{
@@ -426,7 +436,11 @@ st.markdown(f"""
         border-radius: 14px;
         padding: 9px 14px;
         margin-bottom: 8px;
-        animation: slideIn 0.35s ease-out forwards;
+    }}
+    .board-row-new {{
+        animation: slideInTop 0.35s ease-out forwards;
+        border-color: rgba(192, 132, 252, 0.55);
+        box-shadow: 0 0 16px rgba(147, 51, 234, 0.28);
     }}
     .empty-history {{
         width: 100%;
@@ -464,6 +478,8 @@ st.markdown(f"""
         opacity: 1 !important;
         border: 2px solid rgba(255, 255, 255, 0.85);
         filter: brightness(1.18) saturate(1.2);
+    }}
+    .orb-new {{
         animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }}
     .orb-empty {{
@@ -609,7 +625,7 @@ st.markdown(f"""
         opacity: 0.35 !important;
     }}
 
-    /* Circular Undo (⟲) & Unlimited (∞) Buttons on Action Row */
+    /* Circular Unlimited (∞) & Undo (⟲) Buttons on Action Row */
     .st-key-btn_undo button,
     .st-key-btn_toggle_unlimited button {{
         width: 50px !important;
@@ -701,23 +717,32 @@ st.markdown(f"""
         color: rgba(255, 255, 255, 0.6) !important;
     }}
 
-    /* Bottom-left Tips button (opacity 0.5) */
+    /* Bottom-left Tips & Give Up buttons (opacity 0.5) */
     .tips-spacer {{
         height: 200px;
     }}
-    .st-key-btn_tips button {{
+    .st-key-btn_tips button,
+    .st-key-btn_loss button {{
         opacity: 0.5 !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px dashed rgba(192, 132, 252, 0.45) !important;
         border-radius: 999px !important;
         padding: 4px 18px !important;
         min-height: 32px !important;
         width: auto !important;
     }}
-    .st-key-btn_tips button:hover {{
-        opacity: 0.85 !important;
+    .st-key-btn_tips button {{
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px dashed rgba(192, 132, 252, 0.45) !important;
     }}
-    .st-key-btn_tips button p {{
+    .st-key-btn_loss button {{
+        background: rgba(244, 63, 94, 0.14) !important;
+        border: 1px dashed rgba(251, 113, 133, 0.55) !important;
+    }}
+    .st-key-btn_tips button:hover,
+    .st-key-btn_loss button:hover {{
+        opacity: 0.9 !important;
+    }}
+    .st-key-btn_tips button p,
+    .st-key-btn_loss button p {{
         font-size: 0.82rem !important;
         color: #E6DFF5 !important;
         margin: 0 !important;
@@ -757,9 +782,10 @@ st.markdown(f"""
         margin: 12px 0;
     }}
 
-    /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
+    /* Force Single-Row for Orb Strip, Action Row, and Bottom Tips/Loss Row */
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]),
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_tips) {{
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
@@ -871,7 +897,7 @@ def orb_style(hex_c):
 
 t = TEXT[st.session_state.lang]
 
-# 7. Fixed Top-Right Reset Button (reliable click handling)
+# 7. Fixed Top-Right Reset Button
 if st.button("↻", key="btn_reset_top", help="Reset Game"):
     init_game(st.session_state.mode_key)
     st.rerun()
@@ -901,11 +927,11 @@ with st.sidebar:
                     st.session_state.lang = l_key
                     st.rerun()
 
-# 9. Title & Subtitle
-st.markdown('<div class="game-title">🔮 MASTERMIND</div>', unsafe_allow_html=True)
+# 9. Title & Subtitle (translated)
+st.markdown(f'<div class="game-title">🔮 {t["title"]}</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="subtitle">{t["subtitle"]}</div>', unsafe_allow_html=True)
 
-# 10. Stats Bar
+# 10. Stats Bar (Score / Best / Wins / Losses)
 st.markdown(f"""
 <div class="stats-bar">
     <div class="stat-card">
@@ -920,10 +946,14 @@ st.markdown(f"""
         <div class="stat-label">{t["wins_label"]}</div>
         <div class="stat-value">{st.session_state.wins}</div>
     </div>
+    <div class="stat-card">
+        <div class="stat-label">{t["losses_label"]}</div>
+        <div class="stat-value">{st.session_state.losses}</div>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
-# 11. Main Layout: Left = History (DESC order) + bottom Tips, Right = Preview & Controls
+# 11. Main Layout: Left = History (DESC order) + bottom TIPS & Give Up, Right = Preview & Controls
 col_history, col_control = st.columns([1.15, 1], gap="large")
 
 with col_history:
@@ -947,8 +977,12 @@ with col_history:
         total = len(st.session_state.history)
         for offset, entry in enumerate(reversed(st.session_state.history)):
             idx = total - offset
+            is_newest = (offset == 0)
+            row_cls = "board-row board-row-new" if is_newest else "board-row"
+            orb_cls = "orb orb-new" if is_newest else "orb"
             orbs_html = "".join(
-                f'<span class="orb" style="{orb_style(COLORS[c][0])} animation-delay:{i*0.05}s;"></span>'
+                f'<span class="{orb_cls}" style="{orb_style(COLORS[c][0])} '
+                f'{"animation-delay:" + str(i*0.05) + "s;" if is_newest else ""}"></span>'
                 for i, c in enumerate(entry["guess"])
             )
             hints_html = (
@@ -957,24 +991,37 @@ with col_history:
                 '<span class="hint-peg hint-empty"></span>' * (st.session_state.code_len - entry["exact"] - entry["partial"])
             )
             st.markdown(f"""
-            <div class="board-row">
+            <div class="{row_cls}">
                 <span class="row-num">#{idx}</span>
                 <div class="orb-row">{orbs_html}</div>
                 <div class="{grid_cls}">{hints_html}</div>
             </div>
             """, unsafe_allow_html=True)
 
-    # Bottom-left ~200px spacing + opacity 0.5 "tips" button
+    # Bottom-left ~200px spacing + opacity 0.5 "TIPS" and "Give Up" buttons
     st.markdown('<div class="tips-spacer"></div>', unsafe_allow_html=True)
-    if st.button(
-        t["tips_btn"],
-        key="btn_tips",
-        disabled=st.session_state.tips_revealed >= st.session_state.code_len or st.session_state.game_over,
-    ):
-        st.session_state.tips_revealed = min(
-            st.session_state.code_len, st.session_state.tips_revealed + 1
-        )
-        st.rerun()
+    t_col, l_col, _ = st.columns([0.8, 0.9, 2.3])
+    with t_col:
+        if st.button(
+            t["tips_btn"],
+            key="btn_tips",
+            disabled=st.session_state.tips_revealed >= st.session_state.code_len or st.session_state.game_over,
+        ):
+            st.session_state.tips_revealed = min(
+                st.session_state.code_len, st.session_state.tips_revealed + 1
+            )
+            st.rerun()
+    with l_col:
+        if st.button(
+            t["loss_btn"],
+            key="btn_loss",
+            disabled=st.session_state.game_over,
+        ):
+            st.session_state.last_score = 0
+            st.session_state.losses += 1
+            st.session_state.game_over = True
+            st.session_state.won = False
+            st.rerun()
 
     if st.session_state.tips_revealed > 0:
         revealed_html = "".join(
@@ -1027,12 +1074,17 @@ with col_control:
                     st.session_state.current_draft.append(color_name)
                     st.rerun()
 
-        # Single-Row Action Bar: Undo (⟲) | Cast Sequence | Unlimited (∞)
+        # Single-Row Action Bar: Unlimited (∞) | Cast Sequence | Undo (⟲)
         st.write("")
-        c_undo, c_submit, c_unlim = st.columns([0.85, 3.3, 0.85])
-        with c_undo:
-            if st.button("⟲", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
-                st.session_state.current_draft.pop()
+        c_unlim, c_submit, c_undo = st.columns([0.85, 3.3, 0.85])
+        with c_unlim:
+            btn_type = "primary" if st.session_state.unlimited else "secondary"
+            if st.button(t["unlimited_label"], key="btn_toggle_unlimited", help="Unlimited Attempts", type=btn_type, use_container_width=True):
+                st.session_state.unlimited = not st.session_state.unlimited
+                if st.session_state.unlimited:
+                    st.session_state.max_turns = None
+                else:
+                    st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
                 st.rerun()
         with c_submit:
             ready = len(draft) == st.session_state.code_len
@@ -1058,15 +1110,11 @@ with col_control:
                     st.balloons()
                 elif (not st.session_state.unlimited) and len(st.session_state.history) >= st.session_state.max_turns:
                     st.session_state.last_score = 0
+                    st.session_state.losses += 1
                     st.session_state.game_over = True
                     st.session_state.won = False
                 st.rerun()
-        with c_unlim:
-            btn_type = "primary" if st.session_state.unlimited else "secondary"
-            if st.button(t["unlimited_label"], key="btn_toggle_unlimited", help="Unlimited Attempts", type=btn_type, use_container_width=True):
-                st.session_state.unlimited = not st.session_state.unlimited
-                if st.session_state.unlimited:
-                    st.session_state.max_turns = None
-                else:
-                    st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
+        with c_undo:
+            if st.button("⟲", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
+                st.session_state.current_draft.pop()
                 st.rerun()
