@@ -15,9 +15,7 @@ TEXT = {
         "subtitle": "Unseal the hidden sequence before the stars align",
         "menu_mode": "Game Mode",
         "menu_lang": "Language",
-        "menu_attempts": "Attempts Mode",
-        "limited_mode": "Limited",
-        "unlimited_mode": "∞ Unlimited",
+        "unlimited_btn": "∞ Unlimited",
         "unlimited_label": "∞",
         "mode_classic": "Classic 4×6",
         "mode_oracle": "Oracle 5×8",
@@ -43,9 +41,7 @@ TEXT = {
         "subtitle": "在星象排列完成前解開隱藏密碼",
         "menu_mode": "遊戲模式",
         "menu_lang": "語言",
-        "menu_attempts": "次數模式",
-        "limited_mode": "限制次數",
-        "unlimited_mode": "∞ 無限次數",
+        "unlimited_btn": "∞ 無限",
         "unlimited_label": "∞",
         "mode_classic": "經典 4×6",
         "mode_oracle": "神諭 5×8",
@@ -71,9 +67,7 @@ TEXT = {
         "subtitle": "在星象排列完成前解开隐藏密码",
         "menu_mode": "游戏模式",
         "menu_lang": "语言",
-        "menu_attempts": "次数模式",
-        "limited_mode": "限制次数",
-        "unlimited_mode": "∞ 无限次数",
+        "unlimited_btn": "∞ 无限",
         "unlimited_label": "∞",
         "mode_classic": "经典 4×6",
         "mode_oracle": "神谕 5×8",
@@ -97,7 +91,7 @@ TEXT = {
     },
 }
 
-LANG_LABELS = {"EN": "English", "TC": "繁體中文", "SC": "简体中文"}
+LANG_LABELS = {"EN": "EN", "TC": "繁", "SC": "简"}
 
 # 3. Color Palette
 COLORS = {
@@ -176,8 +170,7 @@ st.markdown(f"""
         color: #FFFFFF !important;
     }}
 
-    /* Keep header transparent so the left sidebar toggle icon stays clickable,
-       while hiding Fork / GitHub / MainMenu / Footer */
+    /* Transparent header so left sidebar toggle icon stays clickable; hide Fork/GitHub/Menu/Footer */
     header[data-testid="stHeader"] {{
         background: transparent !important;
     }}
@@ -188,7 +181,7 @@ st.markdown(f"""
         visibility: hidden !important;
     }}
 
-    /* White Menu Toggle Icons (keyboard_double_arrow_right / keyboard_double_arrow_left) */
+    /* White Menu Toggle Icons */
     [data-testid="stSidebarCollapseButton"] button,
     [data-testid="stExpandSidebarButton"] button,
     [data-testid="collapsedControl"] button,
@@ -226,15 +219,28 @@ st.markdown(f"""
         font-size: 0.85rem;
         letter-spacing: 1.5px;
         text-transform: uppercase;
-        margin-top: 1rem;
-        margin-bottom: 0.4rem;
+        margin-top: 1.1rem;
+        margin-bottom: 0.45rem;
     }}
-    /* How to read the runes content -> PURE WHITE */
     section[data-testid="stSidebar"] .stMarkdown p,
     section[data-testid="stSidebar"] .stMarkdown li,
     section[data-testid="stSidebar"] .stMarkdown strong,
     section[data-testid="stSidebar"] .stMarkdown em {{
         color: #FFFFFF !important;
+    }}
+    /* Keep sidebar Mode (2) & Language (3) buttons strictly 1 row */
+    section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] > div {{
+        min-width: 0 !important;
+        flex: 1 1 0% !important;
+    }}
+    section[data-testid="stSidebar"] button p {{
+        font-size: 0.85rem !important;
+        white-space: nowrap !important;
     }}
 
     /* Prevent main app container from shifting when sidebar opens */
@@ -242,6 +248,40 @@ st.markdown(f"""
     div[data-testid="stMain"] {{
         margin-left: 0 !important;
         width: 100% !important;
+    }}
+
+    /* Fixed Top-Right Reset Button */
+    .st-key-btn_reset_top {{
+        position: fixed !important;
+        top: 0.65rem !important;
+        right: 1rem !important;
+        z-index: 99999 !important;
+        width: auto !important;
+    }}
+    .st-key-btn_reset_top button {{
+        width: 40px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        border-radius: 50% !important;
+        padding: 0 !important;
+        background: rgba(255, 255, 255, 0.12) !important;
+        border: 1px solid rgba(192, 132, 252, 0.45) !important;
+        backdrop-filter: blur(8px) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.25s ease !important;
+    }}
+    .st-key-btn_reset_top button p {{
+        color: #FFFFFF !important;
+        font-size: 1.35rem !important;
+        margin: 0 !important;
+        line-height: 1 !important;
+    }}
+    .st-key-btn_reset_top button:hover {{
+        background: rgba(16, 185, 129, 0.25) !important;
+        border-color: #10B981 !important;
+        transform: rotate(90deg) !important;
     }}
 
     /* Animated Mystical Background */
@@ -327,7 +367,7 @@ st.markdown(f"""
         margin-bottom: 0.6rem;
     }}
 
-    /* History Cards (align-items: flex-start, 100% responsive width) */
+    /* History Cards */
     @keyframes slideIn {{
         from {{ opacity: 0; transform: translateY(-8px); }}
         to {{ opacity: 1; transform: translateY(0); }}
@@ -371,13 +411,17 @@ st.markdown(f"""
         70% {{ transform: scale(1.12); }}
         100% {{ transform: scale(1); opacity: 1; }}
     }}
+
+    /* History orb: same full opacity, brightness & shine as preview orb */
     .orb {{
         width: 34px;
         height: 34px;
         border-radius: 50%;
         display: inline-block;
         flex-shrink: 0;
-        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        opacity: 1 !important;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+        filter: brightness(1.18) saturate(1.2);
         animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }}
     .orb-empty {{
@@ -389,7 +433,6 @@ st.markdown(f"""
         border: 1.5px dashed rgba(192, 132, 252, 0.45);
         background: rgba(255, 255, 255, 0.03);
     }}
-    /* Preview ball: higher opacity & shinier highlight */
     .orb-preview {{
         width: 42px;
         height: 42px;
@@ -398,15 +441,11 @@ st.markdown(f"""
         flex-shrink: 0;
         opacity: 1 !important;
         border: 2px solid rgba(255, 255, 255, 0.85);
-        box-shadow:
-            inset -4px -5px 10px rgba(0, 0, 0, 0.35),
-            inset 3px 3px 8px rgba(255, 255, 255, 0.75),
-            0 0 14px rgba(255, 255, 255, 0.45);
         filter: brightness(1.18) saturate(1.2);
         animation: popIn 0.25s ease-out forwards;
     }}
 
-    /* Preview Tray: 100% responsive width */
+    /* Preview Tray */
     .preview-altar {{
         width: 100%;
         min-width: 0;
@@ -489,20 +528,52 @@ st.markdown(f"""
         transform: scale(0.95);
     }}
 
-    /* Orb Picker Buttons: NO border, NO background, NO padding, BIGGER icon, NO line-height */
+    /* Compact Unlimited Toggle Pill (Attempts row right side) */
+    .st-key-btn_toggle_unlimited button {{
+        min-height: 30px !important;
+        padding: 2px 12px !important;
+        border-radius: 20px !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(192, 132, 252, 0.4) !important;
+    }}
+    .st-key-btn_toggle_unlimited button p {{
+        font-size: 0.78rem !important;
+        color: #E6DFF5 !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }}
+    .st-key-btn_toggle_unlimited button[kind="primary"] {{
+        background: linear-gradient(90deg, #6D28D9, #059669) !important;
+        border-color: #10B981 !important;
+    }}
+    .st-key-btn_toggle_unlimited button[kind="primary"] p {{
+        color: #FFFFFF !important;
+    }}
+
+    /* Orb Picker Buttons: Equal width & height (1:1 circle), NO border/padding */
     [class*="st-key-btn_orb_"] button {{
         border: none !important;
         background: transparent !important;
         box-shadow: none !important;
         padding: 0 !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 0 !important;
         min-height: 0 !important;
-        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 50% !important;
     }}
     [class*="st-key-btn_orb_"] button p {{
-        font-size: 2.55rem !important;
+        font-size: 2.35rem !important;
         margin: 0 !important;
         padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }}
     [class*="st-key-btn_orb_"] button:hover {{
         background: transparent !important;
@@ -513,35 +584,55 @@ st.markdown(f"""
         opacity: 0.35 !important;
     }}
 
-    /* Undo & Clear Buttons: Pure White Icon, High Contrast */
+    /* Redesigned Circular Undo & Clear Buttons */
     .st-key-btn_undo button,
     .st-key-btn_clear button {{
-        background: rgba(255, 255, 255, 0.16) !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-        color: #FFFFFF !important;
-        min-height: 52px !important;
+        width: 50px !important;
+        height: 50px !important;
+        min-height: 50px !important;
+        border-radius: 50% !important;
         padding: 0 !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        backdrop-filter: blur(8px) !important;
+        transition: all 0.2s ease !important;
+    }}
+    .st-key-btn_undo button {{
+        background: rgba(167, 139, 250, 0.16) !important;
+        border: 1.5px solid rgba(196, 181, 253, 0.65) !important;
+    }}
+    .st-key-btn_undo button:hover:not(:disabled) {{
+        background: rgba(167, 139, 250, 0.32) !important;
+        border-color: #DDD6FE !important;
+        transform: translateY(-2px) !important;
+    }}
+    .st-key-btn_clear button {{
+        background: rgba(244, 63, 94, 0.16) !important;
+        border: 1.5px solid rgba(251, 113, 133, 0.65) !important;
+    }}
+    .st-key-btn_clear button:hover:not(:disabled) {{
+        background: rgba(244, 63, 94, 0.32) !important;
+        border-color: #FECDD3 !important;
+        transform: translateY(-2px) !important;
     }}
     .st-key-btn_undo button p,
     .st-key-btn_clear button p {{
         color: #FFFFFF !important;
-        font-size: 1.45rem !important;
+        font-size: 1.35rem !important;
         font-weight: 700 !important;
         margin: 0 !important;
-    }}
-    .st-key-btn_undo button:hover:not(:disabled),
-    .st-key-btn_clear button:hover:not(:disabled) {{
-        background: rgba(255, 255, 255, 0.3) !important;
-        border-color: #FFFFFF !important;
+        line-height: 1 !important;
     }}
     .st-key-btn_undo button:disabled,
     .st-key-btn_clear button:disabled {{
-        background: rgba(255, 255, 255, 0.08) !important;
-        border-color: rgba(255, 255, 255, 0.25) !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
     }}
     .st-key-btn_undo button:disabled p,
     .st-key-btn_clear button:disabled p {{
-        color: rgba(255, 255, 255, 0.55) !important;
+        color: rgba(255, 255, 255, 0.38) !important;
     }}
 
     /* Animated Shimmer Cast Sequence Button */
@@ -556,7 +647,7 @@ st.markdown(f"""
         animation: shimmer 4.5s ease infinite !important;
         border: 1.5px solid #10B981 !important;
         color: #FFFFFF !important;
-        min-height: 52px !important;
+        min-height: 50px !important;
         border-radius: 28px !important;
         box-shadow: 0 0 18px rgba(147, 51, 234, 0.45) !important;
     }}
@@ -576,25 +667,6 @@ st.markdown(f"""
     }}
     .st-key-btn_submit button:disabled p {{
         color: rgba(255, 255, 255, 0.6) !important;
-    }}
-
-    /* Icon-Only Reset Button below Cast Sequence */
-    .st-key-btn_reset_bottom button {{
-        background: rgba(255, 255, 255, 0.1) !important;
-        border: 1px solid rgba(192, 132, 252, 0.38) !important;
-        color: #FFFFFF !important;
-        min-height: 44px !important;
-        border-radius: 12px !important;
-        margin-top: 4px !important;
-    }}
-    .st-key-btn_reset_bottom button p {{
-        color: #FFFFFF !important;
-        font-size: 1.4rem !important;
-        margin: 0 !important;
-    }}
-    .st-key-btn_reset_bottom button:hover {{
-        border-color: #10B981 !important;
-        background: rgba(255, 255, 255, 0.2) !important;
     }}
 
     /* Win / Lose Banners */
@@ -625,7 +697,8 @@ st.markdown(f"""
         margin: 12px 0;
     }}
 
-    /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
+    /* Force Single-Row for Attempts row, Orb Strip & Action Row on ALL screen sizes */
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited),
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]),
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {{
         display: flex !important;
@@ -634,6 +707,7 @@ st.markdown(f"""
         gap: 6px !important;
         width: 100% !important;
     }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) > div,
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {{
         min-width: 0 !important;
@@ -685,13 +759,21 @@ st.markdown(f"""
             width: 34px !important;
             height: 34px !important;
         }}
+        [class*="st-key-btn_orb_"] button {{
+            width: 36px !important;
+            height: 36px !important;
+        }}
         [class*="st-key-btn_orb_"] button p {{
-            font-size: 2rem !important;
+            font-size: 1.9rem !important;
         }}
         .st-key-btn_undo button,
-        .st-key-btn_clear button,
+        .st-key-btn_clear button {{
+            width: 44px !important;
+            height: 44px !important;
+            min-height: 44px !important;
+        }}
         .st-key-btn_submit button {{
-            min-height: 46px !important;
+            min-height: 44px !important;
         }}
         .st-key-btn_submit button p {{
             font-size: 0.82rem !important;
@@ -701,7 +783,7 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# 6. Scoring Helpers
+# 6. Helper Functions
 def evaluate_guess(secret, guess):
     exact = sum(s == g for s, g in zip(secret, guess))
     secret_rem = [s for s, g in zip(secret, guess) if s != g]
@@ -721,45 +803,54 @@ def calc_score(mode_key, turns_used, max_turns):
         attempt_bonus = (max_turns - turns_used) * (150 if mode_key == "classic" else 200)
     return base + attempt_bonus
 
+def orb_style(hex_c):
+    return (
+        f"background:radial-gradient(circle at 30% 28%, "
+        f"rgba(255,255,255,0.92) 0%, {hex_c} 52%, {hex_c} 100%); "
+        f"box-shadow: inset -4px -5px 10px rgba(0,0,0,0.3), "
+        f"inset 2px 2px 6px rgba(255,255,255,0.75), 0 0 14px {hex_c}cc;"
+    )
+
 t = TEXT[st.session_state.lang]
 
-# 7. Left Sidebar Menu (Overlays on top, does not scale page)
+# 7. Fixed Top-Right Reset Button
+if st.button("↻", key="btn_reset_top", help="Reset Game"):
+    init_game(st.session_state.mode_key)
+    st.rerun()
+
+# 8. Left Sidebar Menu
 with st.sidebar:
-    st.markdown(f"### 🔮 {t['menu_mode']}")
-    for m_key, m_label in [("classic", t["mode_classic"]), ("oracle", t["mode_oracle"])]:
-        btn_type = "primary" if st.session_state.mode_key == m_key else "secondary"
-        if st.button(m_label, key=f"mode_{m_key}", type=btn_type, use_container_width=True):
-            if st.session_state.mode_key != m_key:
-                init_game(m_key)
-                st.rerun()
-
-    st.markdown(f"### 🌐 {t['menu_lang']}")
-    for l_key, l_label in LANG_LABELS.items():
-        btn_type = "primary" if st.session_state.lang == l_key else "secondary"
-        if st.button(l_label, key=f"lang_{l_key}", type=btn_type, use_container_width=True):
-            if st.session_state.lang != l_key:
-                st.session_state.lang = l_key
-                st.rerun()
-
-    st.markdown(f"### ♾️ {t['menu_attempts']}")
-    toggle_label = t["unlimited_mode"] if not st.session_state.unlimited else f"✓ {t['unlimited_mode']}"
-    btn_type = "primary" if st.session_state.unlimited else "secondary"
-    if st.button(toggle_label, key="btn_toggle_unlimited", type=btn_type, use_container_width=True):
-        st.session_state.unlimited = not st.session_state.unlimited
-        if st.session_state.unlimited:
-            st.session_state.max_turns = None
-        else:
-            st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
-        st.rerun()
-
+    # Rules ABOVE Game Mode
     st.markdown(f"### {t['how_to_play']}")
     st.markdown(t["rules"])
 
-# 8. Title & Subtitle
+    # Game Mode: 1 row, 2 buttons
+    st.markdown(f"### 🔮 {t['menu_mode']}")
+    m_cols = st.columns(2)
+    for col, (m_key, m_label) in zip(m_cols, [("classic", t["mode_classic"]), ("oracle", t["mode_oracle"])]):
+        with col:
+            btn_type = "primary" if st.session_state.mode_key == m_key else "secondary"
+            if st.button(m_label, key=f"mode_{m_key}", type=btn_type, use_container_width=True):
+                if st.session_state.mode_key != m_key:
+                    init_game(m_key)
+                    st.rerun()
+
+    # Language: 1 row, 3 buttons (EN / 繁 / 简)
+    st.markdown(f"### 🌐 {t['menu_lang']}")
+    l_cols = st.columns(3)
+    for col, (l_key, l_label) in zip(l_cols, LANG_LABELS.items()):
+        with col:
+            btn_type = "primary" if st.session_state.lang == l_key else "secondary"
+            if st.button(l_label, key=f"lang_{l_key}", type=btn_type, use_container_width=True):
+                if st.session_state.lang != l_key:
+                    st.session_state.lang = l_key
+                    st.rerun()
+
+# 9. Title & Subtitle
 st.markdown('<div class="game-title">🔮 MASTERMIND</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="subtitle">{t["subtitle"]}</div>', unsafe_allow_html=True)
 
-# 9. Stats Bar
+# 10. Stats Bar
 st.markdown(f"""
 <div class="stats-bar">
     <div class="stat-card">
@@ -777,8 +868,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# 10. Main Layout: Left = History (DESC order), Right = Preview & Controls
-# (On mobile CSS swaps them via column-reverse so Preview & Orbs appear on top)
+# 11. Main Layout: Left = History (DESC order), Right = Preview & Controls
 col_history, col_control = st.columns([1.15, 1], gap="large")
 
 with col_history:
@@ -791,8 +881,7 @@ with col_history:
         for offset, entry in enumerate(reversed(st.session_state.history)):
             idx = total - offset
             orbs_html = "".join(
-                f'<span class="orb" style="background:radial-gradient(circle at 30% 30%, #ffffff66, {COLORS[c][0]} 70%); '
-                f'animation-delay:{i*0.05}s;"></span>'
+                f'<span class="orb" style="{orb_style(COLORS[c][0])} animation-delay:{i*0.05}s;"></span>'
                 for i, c in enumerate(entry["guess"])
             )
             hints_html = (
@@ -811,7 +900,7 @@ with col_history:
 with col_control:
     if st.session_state.game_over:
         secret_orbs = "".join(
-            f'<span class="orb" style="background:radial-gradient(circle at 30% 30%, #ffffff66, {COLORS[c][0]} 70%);"></span>'
+            f'<span class="orb" style="{orb_style(COLORS[c][0])}"></span>'
             for c in st.session_state.secret
         )
         if st.session_state.won:
@@ -823,24 +912,31 @@ with col_control:
             st.markdown(f'<div class="banner-lose">{t["lose_msg"]}</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="orb-row" style="margin-top:10px;">{secret_orbs}</div>', unsafe_allow_html=True)
     else:
-        if st.session_state.unlimited or st.session_state.max_turns is None:
-            st.caption(f'{t["attempts_left"]}: **{len(st.session_state.history)} / {t["unlimited_label"]}**')
-        else:
-            turns_left = max(0, st.session_state.max_turns - len(st.session_state.history))
-            st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
+        # Attempts row + Unlimited toggle on the right side
+        att_col, unlim_col = st.columns([2, 1])
+        with att_col:
+            if st.session_state.unlimited or st.session_state.max_turns is None:
+                st.caption(f'{t["attempts_left"]}: **{len(st.session_state.history)} / {t["unlimited_label"]}**')
+            else:
+                turns_left = max(0, st.session_state.max_turns - len(st.session_state.history))
+                st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
+        with unlim_col:
+            toggle_label = f"✓ {t['unlimited_btn']}" if st.session_state.unlimited else t["unlimited_btn"]
+            btn_type = "primary" if st.session_state.unlimited else "secondary"
+            if st.button(toggle_label, key="btn_toggle_unlimited", type=btn_type, use_container_width=True):
+                st.session_state.unlimited = not st.session_state.unlimited
+                if st.session_state.unlimited:
+                    st.session_state.max_turns = None
+                else:
+                    st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
+                st.rerun()
 
         # Preview Tray
         draft = st.session_state.current_draft
         preview_slots = ""
         for i in range(st.session_state.code_len):
             if i < len(draft):
-                hex_c = COLORS[draft[i]][0]
-                preview_slots += (
-                    f'<span class="orb-preview" style="background:radial-gradient(circle at 30% 28%, '
-                    f'rgba(255,255,255,0.92) 0%, {hex_c} 52%, {hex_c} 100%); '
-                    f'box-shadow: inset -4px -5px 10px rgba(0,0,0,0.3), '
-                    f'inset 2px 2px 6px rgba(255,255,255,0.75), 0 0 16px {hex_c}cc;"></span>'
-                )
+                preview_slots += f'<span class="orb-preview" style="{orb_style(COLORS[draft[i]][0])}"></span>'
             else:
                 preview_slots += '<span class="orb-empty"></span>'
 
@@ -854,7 +950,7 @@ with col_control:
         </div>
         """, unsafe_allow_html=True)
 
-        # Single-Row Borderless, Zero-Padding Orb Picker
+        # Single-Row Equal-Size Orb Picker
         orb_cols = st.columns(len(st.session_state.available_colors))
         for idx, color_name in enumerate(st.session_state.available_colors):
             _, emoji = COLORS[color_name]
@@ -866,7 +962,7 @@ with col_control:
 
         # Single-Row Action Bar: Undo | Clear | Cast Sequence
         st.write("")
-        c_undo, c_clear, c_submit = st.columns([1, 1, 3.2])
+        c_undo, c_clear, c_submit = st.columns([0.9, 0.9, 3.2])
         with c_undo:
             if st.button("↩", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
                 st.session_state.current_draft.pop()
@@ -902,8 +998,3 @@ with col_control:
                     st.session_state.game_over = True
                     st.session_state.won = False
                 st.rerun()
-
-    # Icon-Only Reset Button directly below Cast Sequence
-    if st.button("↻", key="btn_reset_bottom", help="Reset Game", use_container_width=True):
-        init_game(st.session_state.mode_key)
-        st.rerun()
