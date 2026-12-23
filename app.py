@@ -93,16 +93,16 @@ TEXT = {
 
 LANG_LABELS = {"EN": "EN", "TC": "繁", "SC": "简"}
 
-# 3. Color Palette
+# 3. Rainbow Color Palette (No black, no heart icon — all circular orb emojis)
 COLORS = {
-    "Crimson":  ("#E11D48", "🔴"),
-    "Azure":    ("#2563EB", "🔵"),
-    "Emerald":  ("#059669", "🟢"),
-    "Amber":    ("#F59E0B", "🟡"),
-    "Amethyst": ("#9333EA", "🟣"),
-    "Pearl":    ("#E2E8F0", "⚪"),
-    "Cyan":     ("#0891B2", "🩵"),
-    "Obsidian": ("#334155", "⚫"),
+    "Red":    ("#EF4444", "🔴"),
+    "Orange": ("#F97316", "🟠"),
+    "Yellow": ("#EAB308", "🟡"),
+    "Green":  ("#22C55E", "🟢"),
+    "Blue":   ("#3B82F6", "🔵"),
+    "Violet": ("#A855F7", "🟣"),
+    "Pink":   ("#EC4899", "🟤"),  # styled as vibrant pink orb in picker via CSS
+    "Pearl":  ("#E2E8F0", "⚪"),
 }
 
 # 4. Session State Initialization
@@ -214,6 +214,7 @@ st.markdown(f"""
         transform: translateX(-100%) !important;
         box-shadow: none !important;
     }}
+    /* Remove top padding on How to read the runes & remove list bullets */
     section[data-testid="stSidebar"] .stMarkdown h3 {{
         color: #C084FC;
         font-size: 0.85rem;
@@ -221,6 +222,20 @@ st.markdown(f"""
         text-transform: uppercase;
         margin-top: 1.1rem;
         margin-bottom: 0.45rem;
+    }}
+    section[data-testid="stSidebar"] .stMarkdown:first-child h3,
+    section[data-testid="stSidebar"] [data-testid="stElementContainer"]:first-child h3 {{
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }}
+    section[data-testid="stSidebar"] .stMarkdown ul {{
+        list-style: none !important;
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+    }}
+    section[data-testid="stSidebar"] .stMarkdown li {{
+        padding-left: 0 !important;
+        margin-bottom: 0.35rem !important;
     }}
     section[data-testid="stSidebar"] .stMarkdown p,
     section[data-testid="stSidebar"] .stMarkdown li,
@@ -454,7 +469,7 @@ st.markdown(f"""
         border: 1px solid rgba(192, 132, 252, 0.32);
         border-radius: 18px;
         padding: 16px 14px 18px 14px;
-        margin: 8px 0 18px 0;
+        margin: 4px 0 18px 0;
         text-align: center;
         backdrop-filter: blur(10px);
     }}
@@ -528,16 +543,39 @@ st.markdown(f"""
         transform: scale(0.95);
     }}
 
-    /* Compact Unlimited Toggle Pill (Attempts row right side) */
+    /* Compact Attempts Row */
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) {{
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) > div {{
+        min-width: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) p {{
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }}
+
+    /* Compact Unlimited Toggle Pill (No check icon, slightly bigger ∞) */
     .st-key-btn_toggle_unlimited button {{
-        min-height: 30px !important;
+        min-height: 28px !important;
         padding: 2px 12px !important;
         border-radius: 20px !important;
         background: rgba(255, 255, 255, 0.08) !important;
         border: 1px solid rgba(192, 132, 252, 0.4) !important;
     }}
     .st-key-btn_toggle_unlimited button p {{
-        font-size: 0.78rem !important;
+        font-size: 0.95rem !important;
+        line-height: 1.1 !important;
         color: #E6DFF5 !important;
         margin: 0 !important;
         white-space: nowrap !important;
@@ -575,6 +613,10 @@ st.markdown(f"""
         align-items: center !important;
         justify-content: center !important;
     }}
+    /* Make the 7th orb button render as a glowing Pink orb instead of brown */
+    .st-key-btn_orb_Pink button p {{
+        filter: hue-rotate(290deg) saturate(2.8) brightness(1.35) !important;
+    }}
     [class*="st-key-btn_orb_"] button:hover {{
         background: transparent !important;
         border: none !important;
@@ -584,9 +626,8 @@ st.markdown(f"""
         opacity: 0.35 !important;
     }}
 
-    /* Redesigned Circular Undo & Clear Buttons */
-    .st-key-btn_undo button,
-    .st-key-btn_clear button {{
+    /* Circular Undo (Redo-style ⟲) Button */
+    .st-key-btn_undo button {{
         width: 50px !important;
         height: 50px !important;
         min-height: 50px !important;
@@ -596,42 +637,28 @@ st.markdown(f"""
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        backdrop-filter: blur(8px) !important;
-        transition: all 0.2s ease !important;
-    }}
-    .st-key-btn_undo button {{
         background: rgba(167, 139, 250, 0.16) !important;
         border: 1.5px solid rgba(196, 181, 253, 0.65) !important;
+        backdrop-filter: blur(8px) !important;
+        transition: all 0.2s ease !important;
     }}
     .st-key-btn_undo button:hover:not(:disabled) {{
         background: rgba(167, 139, 250, 0.32) !important;
         border-color: #DDD6FE !important;
         transform: translateY(-2px) !important;
     }}
-    .st-key-btn_clear button {{
-        background: rgba(244, 63, 94, 0.16) !important;
-        border: 1.5px solid rgba(251, 113, 133, 0.65) !important;
-    }}
-    .st-key-btn_clear button:hover:not(:disabled) {{
-        background: rgba(244, 63, 94, 0.32) !important;
-        border-color: #FECDD3 !important;
-        transform: translateY(-2px) !important;
-    }}
-    .st-key-btn_undo button p,
-    .st-key-btn_clear button p {{
+    .st-key-btn_undo button p {{
         color: #FFFFFF !important;
-        font-size: 1.35rem !important;
+        font-size: 1.45rem !important;
         font-weight: 700 !important;
         margin: 0 !important;
         line-height: 1 !important;
     }}
-    .st-key-btn_undo button:disabled,
-    .st-key-btn_clear button:disabled {{
+    .st-key-btn_undo button:disabled {{
         background: rgba(255, 255, 255, 0.06) !important;
         border-color: rgba(255, 255, 255, 0.2) !important;
     }}
-    .st-key-btn_undo button:disabled p,
-    .st-key-btn_clear button:disabled p {{
+    .st-key-btn_undo button:disabled p {{
         color: rgba(255, 255, 255, 0.38) !important;
     }}
 
@@ -697,8 +724,7 @@ st.markdown(f"""
         margin: 12px 0;
     }}
 
-    /* Force Single-Row for Attempts row, Orb Strip & Action Row on ALL screen sizes */
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited),
+    /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]),
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {{
         display: flex !important;
@@ -707,7 +733,6 @@ st.markdown(f"""
         gap: 6px !important;
         width: 100% !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) > div,
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {{
         min-width: 0 !important;
@@ -766,8 +791,7 @@ st.markdown(f"""
         [class*="st-key-btn_orb_"] button p {{
             font-size: 1.9rem !important;
         }}
-        .st-key-btn_undo button,
-        .st-key-btn_clear button {{
+        .st-key-btn_undo button {{
             width: 44px !important;
             height: 44px !important;
             min-height: 44px !important;
@@ -820,7 +844,7 @@ if st.button("↻", key="btn_reset_top", help="Reset Game"):
 
 # 8. Left Sidebar Menu
 with st.sidebar:
-    # Rules ABOVE Game Mode
+    # Rules ABOVE Game Mode (no top padding, no bullets)
     st.markdown(f"### {t['how_to_play']}")
     st.markdown(t["rules"])
 
@@ -912,7 +936,7 @@ with col_control:
             st.markdown(f'<div class="banner-lose">{t["lose_msg"]}</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="orb-row" style="margin-top:10px;">{secret_orbs}</div>', unsafe_allow_html=True)
     else:
-        # Attempts row + Unlimited toggle on the right side
+        # Compact Attempts row + Unlimited toggle on the right side (no check icon)
         att_col, unlim_col = st.columns([2, 1])
         with att_col:
             if st.session_state.unlimited or st.session_state.max_turns is None:
@@ -921,9 +945,8 @@ with col_control:
                 turns_left = max(0, st.session_state.max_turns - len(st.session_state.history))
                 st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
         with unlim_col:
-            toggle_label = f"✓ {t['unlimited_btn']}" if st.session_state.unlimited else t["unlimited_btn"]
             btn_type = "primary" if st.session_state.unlimited else "secondary"
-            if st.button(toggle_label, key="btn_toggle_unlimited", type=btn_type, use_container_width=True):
+            if st.button(t["unlimited_btn"], key="btn_toggle_unlimited", type=btn_type, use_container_width=True):
                 st.session_state.unlimited = not st.session_state.unlimited
                 if st.session_state.unlimited:
                     st.session_state.max_turns = None
@@ -950,7 +973,7 @@ with col_control:
         </div>
         """, unsafe_allow_html=True)
 
-        # Single-Row Equal-Size Orb Picker
+        # Single-Row Equal-Size Rainbow Orb Picker (all circles, no heart)
         orb_cols = st.columns(len(st.session_state.available_colors))
         for idx, color_name in enumerate(st.session_state.available_colors):
             _, emoji = COLORS[color_name]
@@ -960,16 +983,12 @@ with col_control:
                     st.session_state.current_draft.append(color_name)
                     st.rerun()
 
-        # Single-Row Action Bar: Undo | Clear | Cast Sequence
+        # Single-Row Action Bar: Undo (⟲) | Cast Sequence (Cancel button removed)
         st.write("")
-        c_undo, c_clear, c_submit = st.columns([0.9, 0.9, 3.2])
+        c_undo, c_submit = st.columns([0.9, 4.1])
         with c_undo:
-            if st.button("↩", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
+            if st.button("⟲", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
                 st.session_state.current_draft.pop()
-                st.rerun()
-        with c_clear:
-            if st.button("✕", key="btn_clear", help="Clear", use_container_width=True, disabled=len(draft) == 0):
-                st.session_state.current_draft = []
                 st.rerun()
         with c_submit:
             ready = len(draft) == st.session_state.code_len
