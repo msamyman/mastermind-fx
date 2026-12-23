@@ -17,7 +17,6 @@ TEXT = {
         "menu_lang": "Language",
         "mode_classic": "Classic 4×6",
         "mode_oracle": "Oracle 5×8",
-        "reset_game": "↻ Reset Game",
         "how_to_play": "✧ How to read the runes",
         "rules": """
 - **🟢 Green rune:** Right orb in the **exact position**.
@@ -32,7 +31,6 @@ TEXT = {
         "best_label": "Best",
         "wins_label": "Wins",
         "preview_label": "Sequence Preview",
-        "choose_orb": "Choose an orb",
         "submit": "✦ Cast Sequence ✦",
         "win_msg": "✨ SEAL BROKEN in {n} tries · +{pts} pts ✨",
         "lose_msg": "🌑 GAME OVER — Secret Sequence:",
@@ -43,7 +41,6 @@ TEXT = {
         "menu_lang": "語言",
         "mode_classic": "經典 4×6",
         "mode_oracle": "神諭 5×8",
-        "reset_game": "↻ 重新開始",
         "how_to_play": "✧ 符文提示說明",
         "rules": """
 - **🟢 綠色符文：** 顏色及**位置完全正確**。
@@ -58,7 +55,6 @@ TEXT = {
         "best_label": "最高分",
         "wins_label": "勝場",
         "preview_label": "組合預覽",
-        "choose_orb": "點選寶珠",
         "submit": "✦ 施放組合 ✦",
         "win_msg": "✨ 封印已解開 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑戰結束 — 正確密碼是：",
@@ -69,7 +65,6 @@ TEXT = {
         "menu_lang": "语言",
         "mode_classic": "经典 4×6",
         "mode_oracle": "神谕 5×8",
-        "reset_game": "↻ 重新开始",
         "how_to_play": "✧ 符文提示说明",
         "rules": """
 - **🟢 绿色符文：** 颜色及**位置完全正确**。
@@ -84,7 +79,6 @@ TEXT = {
         "best_label": "最高分",
         "wins_label": "胜场",
         "preview_label": "组合预览",
-        "choose_orb": "点选宝珠",
         "submit": "✦ 施放组合 ✦",
         "win_msg": "✨ 封印已解开 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑战结束 — 正确密码是：",
@@ -108,6 +102,50 @@ st.markdown("""
         visibility: hidden !important;
     }
 
+    /* White Menu Toggle Icon (Expand & Collapse Sidebar) */
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="collapsedControl"] button,
+    button[kind="headerNoPadding"] {
+        color: #FFFFFF !important;
+    }
+    [data-testid="stSidebarCollapseButton"] svg,
+    [data-testid="collapsedControl"] svg,
+    header[data-testid="stHeader"] svg {
+        fill: #FFFFFF !important;
+        color: #FFFFFF !important;
+        stroke: #FFFFFF !important;
+    }
+
+    /* Sidebar overlays ON TOP of the page — does NOT push/scale the main content */
+    section[data-testid="stSidebar"] {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        z-index: 999999 !important;
+        background: linear-gradient(180deg, #160d2d 0%, #0c0719 100%) !important;
+        border-right: 1px solid rgba(192, 132, 252, 0.28);
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.7) !important;
+    }
+    section[data-testid="stSidebar"][aria-expanded="false"] {
+        transform: translateX(-100%) !important;
+        box-shadow: none !important;
+    }
+    section[data-testid="stSidebar"] .stMarkdown h3 {
+        color: #C084FC;
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 1rem;
+        margin-bottom: 0.4rem;
+    }
+    /* Prevent main app container from shifting when sidebar opens */
+    div[data-testid="stAppViewContainer"] > section.main,
+    div[data-testid="stMain"] {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
     /* Animated Mystical Background */
     @keyframes bgDrift {
         0% { background-position: 0% 0%; }
@@ -127,20 +165,6 @@ st.markdown("""
         max-width: 1060px;
         padding-top: 1.5rem !important;
         padding-bottom: 2rem !important;
-    }
-
-    /* Sidebar Styling */
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #160d2d 0%, #0c0719 100%) !important;
-        border-right: 1px solid rgba(192, 132, 252, 0.22);
-    }
-    section[data-testid="stSidebar"] .stMarkdown h3 {
-        color: #C084FC;
-        font-size: 0.85rem;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        margin-top: 1rem;
-        margin-bottom: 0.4rem;
     }
 
     /* Arcane Title Glow */
@@ -275,7 +299,7 @@ st.markdown("""
         border: 1px solid rgba(192, 132, 252, 0.32);
         border-radius: 18px;
         padding: 16px 14px 18px 14px;
-        margin: 8px 0 14px 0;
+        margin: 8px 0 18px 0;
         text-align: center;
         backdrop-filter: blur(10px);
     }
@@ -349,82 +373,114 @@ st.markdown("""
         transform: scale(0.95);
     }
 
-    /* Orb Strip Buttons: NO border, NO background box, BIGGER icon */
-    div.orb-strip div.stButton > button {
+    /* Orb Picker Buttons: NO border, NO background, NO padding, BIGGER icon */
+    [class*="st-key-btn_orb_"] button {
         border: none !important;
         background: transparent !important;
         box-shadow: none !important;
-        font-size: 2.35rem !important;
-        min-height: 54px !important;
         padding: 0 !important;
-        line-height: 1 !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        line-height: 1.1 !important;
     }
-    div.orb-strip div.stButton > button:hover {
+    [class*="st-key-btn_orb_"] button p {
+        font-size: 2.55rem !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    [class*="st-key-btn_orb_"] button:hover {
         background: transparent !important;
         border: none !important;
         transform: scale(1.18) !important;
     }
-    div.orb-strip div.stButton > button:disabled {
+    [class*="st-key-btn_orb_"] button:disabled {
         opacity: 0.35 !important;
     }
 
-    /* Action Row: High-Contrast Undo & Clear Buttons */
-    div.action-row div.stButton > button {
+    /* Undo & Clear Buttons: Pure White Icon, High Contrast */
+    .st-key-btn_undo button,
+    .st-key-btn_clear button {
         background: rgba(255, 255, 255, 0.16) !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
         color: #FFFFFF !important;
-        font-size: 1.35rem !important;
-        font-weight: 700 !important;
         min-height: 52px !important;
         padding: 0 !important;
     }
-    div.action-row div.stButton > button:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.28) !important;
+    .st-key-btn_undo button p,
+    .st-key-btn_clear button p {
+        color: #FFFFFF !important;
+        font-size: 1.45rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+    }
+    .st-key-btn_undo button:hover:not(:disabled),
+    .st-key-btn_clear button:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.3) !important;
         border-color: #FFFFFF !important;
     }
-    div.action-row div.stButton > button:disabled {
-        background: rgba(255, 255, 255, 0.06) !important;
-        border-color: rgba(255, 255, 255, 0.16) !important;
-        color: rgba(255, 255, 255, 0.4) !important;
+    .st-key-btn_undo button:disabled,
+    .st-key-btn_clear button:disabled {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+    }
+    .st-key-btn_undo button:disabled p,
+    .st-key-btn_clear button:disabled p {
+        color: rgba(255, 255, 255, 0.55) !important;
     }
 
-    /* Animated Shimmer Submit Button (Cast Sequence) */
+    /* Animated Shimmer Cast Sequence Button (Direct key target) */
     @keyframes shimmer {
         0% { background-position: 0% 50%; }
         50% { background-position: 100% 50%; }
         100% { background-position: 0% 50%; }
     }
-    div.action-row div.stButton > button[kind="primary"] {
+    .st-key-btn_submit button {
         background: linear-gradient(90deg, #6D28D9, #9333EA, #059669, #7C3AED) !important;
         background-size: 300% 300% !important;
         animation: shimmer 4.5s ease infinite !important;
-        border: 1px solid rgba(16, 185, 129, 0.9) !important;
+        border: 1.5px solid #10B981 !important;
         color: #FFFFFF !important;
-        font-size: 0.95rem !important;
-        letter-spacing: 1.5px !important;
-        text-transform: uppercase !important;
         min-height: 52px !important;
         border-radius: 28px !important;
+        box-shadow: 0 0 18px rgba(147, 51, 234, 0.45) !important;
     }
-    div.action-row div.stButton > button[kind="primary"]:disabled {
+    .st-key-btn_submit button p {
+        color: #FFFFFF !important;
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 1.5px !important;
+        text-transform: uppercase !important;
+        margin: 0 !important;
+    }
+    .st-key-btn_submit button:disabled {
         background: rgba(124, 58, 237, 0.28) !important;
-        border-color: rgba(192, 132, 252, 0.25) !important;
-        color: rgba(255, 255, 255, 0.5) !important;
+        border-color: rgba(192, 132, 252, 0.35) !important;
         animation: none !important;
+        box-shadow: none !important;
+    }
+    .st-key-btn_submit button:disabled p {
+        color: rgba(255, 255, 255, 0.6) !important;
     }
 
-    /* Reset Button below Cast Sequence */
-    div.reset-row div.stButton > button {
-        background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px solid rgba(192, 132, 252, 0.35) !important;
-        color: #E6DFF5 !important;
-        font-size: 0.9rem !important;
-        min-height: 42px !important;
-        border-radius: 12px !important;
-    }
-    div.reset-row div.stButton > button:hover {
-        border-color: #10B981 !important;
+    /* Icon-Only Reset Button below Cast Sequence */
+    .st-key-btn_reset_bottom button {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 1px solid rgba(192, 132, 252, 0.38) !important;
         color: #FFFFFF !important;
+        min-height: 44px !important;
+        border-radius: 12px !important;
+        margin-top: 4px !important;
+    }
+    .st-key-btn_reset_bottom button p {
+        color: #FFFFFF !important;
+        font-size: 1.4rem !important;
+        margin: 0 !important;
+    }
+    .st-key-btn_reset_bottom button:hover {
+        border-color: #10B981 !important;
+        background: rgba(255, 255, 255, 0.2) !important;
     }
 
     /* Win / Lose Banners */
@@ -452,15 +508,15 @@ st.markdown("""
     }
 
     /* Force Single-Row for Orb Strip & Action Row on ALL screen sizes */
-    div.orb-strip [data-testid="stHorizontalBlock"],
-    div.action-row [data-testid="stHorizontalBlock"] {
+    div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
         gap: 6px !important;
     }
-    div.orb-strip [data-testid="column"],
-    div.action-row [data-testid="column"] {
+    div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {
         min-width: 0 !important;
     }
 
@@ -487,18 +543,17 @@ st.markdown("""
             width: 34px !important;
             height: 34px !important;
         }
-        div.orb-strip div.stButton > button {
-            font-size: 1.75rem !important;
-            min-height: 44px !important;
+        [class*="st-key-btn_orb_"] button p {
+            font-size: 2rem !important;
         }
-        div.action-row div.stButton > button {
-            font-size: 1.15rem !important;
+        .st-key-btn_undo button,
+        .st-key-btn_clear button,
+        .st-key-btn_submit button {
             min-height: 46px !important;
         }
-        div.action-row div.stButton > button[kind="primary"] {
+        .st-key-btn_submit button p {
             font-size: 0.82rem !important;
             letter-spacing: 1px !important;
-            min-height: 46px !important;
         }
     }
 </style>
@@ -564,7 +619,7 @@ def calc_score(mode_key, turns_used, max_turns):
 
 t = TEXT[st.session_state.lang]
 
-# 6. Left Sidebar Menu (No radio buttons — clean toggle buttons)
+# 6. Left Sidebar Menu (Overlays on top, does not scale page)
 with st.sidebar:
     st.markdown(f"### 🔮 {t['menu_mode']}")
     for m_key, m_label in [("classic", t["mode_classic"]), ("oracle", t["mode_oracle"])]:
@@ -589,7 +644,7 @@ with st.sidebar:
 st.markdown('<div class="game-title">🔮 MASTERMIND</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="subtitle">{t["subtitle"]}</div>', unsafe_allow_html=True)
 
-# 8. Stats Bar (Time removed)
+# 8. Stats Bar
 st.markdown(f"""
 <div class="stats-bar">
     <div class="stat-card">
@@ -673,22 +728,18 @@ with col_control:
         </div>
         """, unsafe_allow_html=True)
 
-        # Single-Row Borderless Orb Picker
-        st.markdown(f"<div style='font-size:0.82rem; color:#B4A2D6; margin-bottom:6px;'>{t['choose_orb']}</div>", unsafe_allow_html=True)
-        st.markdown('<div class="orb-strip">', unsafe_allow_html=True)
+        # Single-Row Borderless, Zero-Padding Orb Picker (No "Choose an orb" label)
         orb_cols = st.columns(len(st.session_state.available_colors))
         for idx, color_name in enumerate(st.session_state.available_colors):
             _, emoji = COLORS[color_name]
             with orb_cols[idx]:
                 disabled = len(st.session_state.current_draft) >= st.session_state.code_len
-                if st.button(emoji, key=f"btn_{color_name}", use_container_width=True, disabled=disabled):
+                if st.button(emoji, key=f"btn_orb_{color_name}", use_container_width=True, disabled=disabled):
                     st.session_state.current_draft.append(color_name)
                     st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
 
         # Single-Row Action Bar: Undo | Clear | Cast Sequence
         st.write("")
-        st.markdown('<div class="action-row">', unsafe_allow_html=True)
         c_undo, c_clear, c_submit = st.columns([1, 1, 3.2])
         with c_undo:
             if st.button("↩", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
@@ -700,7 +751,7 @@ with col_control:
                 st.rerun()
         with c_submit:
             ready = len(draft) == st.session_state.code_len
-            if st.button(t["submit"], type="primary", use_container_width=True, disabled=not ready):
+            if st.button(t["submit"], key="btn_submit", type="primary", use_container_width=True, disabled=not ready):
                 exact, partial = evaluate_guess(st.session_state.secret, draft)
                 st.session_state.history.append({
                     "guess": draft.copy(),
@@ -725,11 +776,8 @@ with col_control:
                     st.session_state.game_over = True
                     st.session_state.won = False
                 st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
 
-    # Reset Button directly below Cast Sequence (or win/lose banner)
-    st.markdown('<div class="reset-row">', unsafe_allow_html=True)
-    if st.button(t["reset_game"], key="btn_reset_bottom", use_container_width=True):
+    # Icon-Only Reset Button directly below Cast Sequence
+    if st.button("↻", key="btn_reset_bottom", help="Reset Game", use_container_width=True):
         init_game(st.session_state.mode_key)
         st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
