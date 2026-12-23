@@ -96,7 +96,7 @@ LANG_LABELS = {
     "SC": "🌐 简体中文",
 }
 
-# 3. CSS: Hide GitHub Header + Responsive + Mystical Animations
+# 3. CSS: Hide GitHub Header + Mystical Theme + Styled Dropdowns + Mobile Inline Layout
 st.markdown("""
 <style>
     /* 1) Hide Streamlit Top GitHub / Fork Bar & Footer */
@@ -217,7 +217,15 @@ st.markdown("""
         font-size: 0.92rem;
     }
 
-    /* 6) 3D Glossy Orbs & Recessed Sockets */
+    /* 6) Inline Orb Rows & 3D Glossy Orbs */
+    .orb-row,
+    .preview-row {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+    }
     @keyframes popIn {
         0% { transform: scale(0.25) rotate(-15deg); opacity: 0; }
         70% { transform: scale(1.16) rotate(4deg); }
@@ -228,7 +236,7 @@ st.markdown("""
         height: 38px;
         border-radius: 50%;
         display: inline-block;
-        margin-right: 7px;
+        flex-shrink: 0;
         border: 2px solid rgba(255, 255, 255, 0.35);
         animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
@@ -237,7 +245,7 @@ st.markdown("""
         height: 44px;
         border-radius: 50%;
         display: inline-block;
-        margin: 0 5px;
+        flex-shrink: 0;
         border: 2px dashed rgba(192, 132, 252, 0.5);
         background: radial-gradient(circle, rgba(15, 8, 30, 0.95), rgba(35, 20, 66, 0.5));
         box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8);
@@ -247,7 +255,7 @@ st.markdown("""
         height: 44px;
         border-radius: 50%;
         display: inline-block;
-        margin: 0 5px;
+        flex-shrink: 0;
         border: 2px solid rgba(16, 185, 129, 0.85);
         animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
@@ -285,6 +293,7 @@ st.markdown("""
         border-radius: 14px;
         border: 1px solid rgba(255, 255, 255, 0.08);
         box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+        flex-shrink: 0;
     }
     .feedback-grid-5 {
         grid-template-columns: repeat(3, 1fr);
@@ -309,7 +318,7 @@ st.markdown("""
     .row-num {
         font-weight: 700;
         color: #9F86C0;
-        min-width: 30px;
+        min-width: 28px;
         font-size: 0.9rem;
     }
 
@@ -389,7 +398,67 @@ st.markdown("""
         margin: 12px 0;
     }
 
-    /* 12) Responsive Breakpoints (Tablet & Mobile) */
+    /* 12) Custom Styled Dropdowns (Mode & Language Selectboxes) */
+    div[data-baseweb="select"] > div {
+        background: linear-gradient(145deg, rgba(28, 18, 52, 0.92), rgba(14, 9, 28, 0.95)) !important;
+        border: 1px solid rgba(192, 132, 252, 0.42) !important;
+        border-radius: 14px !important;
+        color: #F3E8FF !important;
+        min-height: 48px !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        transition: all 0.25s ease !important;
+        cursor: pointer !important;
+    }
+    div[data-baseweb="select"] > div:hover {
+        border-color: #10B981 !important;
+        box-shadow: 0 0 16px rgba(16, 185, 129, 0.35), 0 4px 16px rgba(0, 0, 0, 0.5) !important;
+        transform: translateY(-1px);
+    }
+    div[data-baseweb="select"] > div:focus-within {
+        border-color: #10B981 !important;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3), 0 0 20px rgba(124, 58, 237, 0.45) !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div {
+        color: #F3E8FF !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.4px;
+    }
+    div[data-baseweb="select"] svg {
+        fill: #C084FC !important;
+        transition: transform 0.25s ease;
+    }
+    div[data-baseweb="select"]:hover svg {
+        fill: #10B981 !important;
+    }
+
+    /* Dropdown Popup Menu */
+    div[data-baseweb="popover"],
+    ul[role="listbox"] {
+        background: rgba(18, 11, 36, 0.97) !important;
+        border: 1px solid rgba(192, 132, 252, 0.45) !important;
+        border-radius: 14px !important;
+        backdrop-filter: blur(12px) !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 20px rgba(124, 58, 237, 0.25) !important;
+        padding: 6px !important;
+    }
+    li[role="option"] {
+        background: transparent !important;
+        color: #E6DFF5 !important;
+        border-radius: 10px !important;
+        padding: 10px 14px !important;
+        margin: 2px 0 !important;
+        font-weight: 500 !important;
+        transition: all 0.2s ease !important;
+    }
+    li[role="option"]:hover,
+    li[role="option"][aria-selected="true"] {
+        background: linear-gradient(90deg, rgba(124, 58, 237, 0.45), rgba(16, 185, 129, 0.28)) !important;
+        color: #FFFFFF !important;
+        border-left: 3px solid #10B981;
+    }
+
+    /* 13) Responsive Breakpoints (Tablet & Mobile - Keep Orbs & Buttons Inline) */
     @media (max-width: 768px) {
         .block-container {
             padding-left: 0.75rem !important;
@@ -407,19 +476,32 @@ st.markdown("""
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
         }
-        .orb {
-            width: 32px;
-            height: 32px;
-            margin-right: 5px;
+        /* Keep Streamlit orb-button columns inline 4-per-row */
+        div[data-testid="stHorizontalBlock"] {
+            flex-wrap: nowrap !important;
+            gap: 0.4rem !important;
         }
-        .orb-empty, .orb-preview {
-            width: 38px;
-            height: 38px;
-            margin: 0 4px;
+        div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+            min-width: 0 !important;
+            flex: 1 1 0% !important;
+        }
+        .orb {
+            width: 28px !important;
+            height: 28px !important;
+        }
+        .orb-empty,
+        .orb-preview {
+            width: 34px !important;
+            height: 34px !important;
         }
         div.stButton > button {
-            font-size: 1.55rem;
-            min-height: 52px;
+            font-size: 1.4rem !important;
+            min-height: 48px !important;
+            padding: 0.2rem !important;
+        }
+        div[data-baseweb="select"] > div {
+            min-height: 44px !important;
+            font-size: 0.85rem !important;
         }
     }
 </style>
@@ -575,7 +657,7 @@ with col_history:
             st.markdown(f"""
             <div class="board-row">
                 <span class="row-num">#{idx}</span>
-                <div>{orbs_html}</div>
+                <div class="orb-row">{orbs_html}</div>
                 <div class="{grid_cls}">{hints_html}</div>
             </div>
             """, unsafe_allow_html=True)
@@ -594,7 +676,7 @@ with col_control:
             )
         else:
             st.markdown(f'<div class="banner-lose">{t["lose_msg"]}</div>', unsafe_allow_html=True)
-            st.markdown(f'<div style="text-align:center; margin-top:10px;">{secret_orbs}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="orb-row" style="margin-top:10px;">{secret_orbs}</div>', unsafe_allow_html=True)
     else:
         turns_left = st.session_state.max_turns - len(st.session_state.history)
         st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
@@ -615,7 +697,7 @@ with col_control:
         st.markdown(f"""
         <div class="preview-altar">
             <div class="altar-label">{t["preview_label"]} ({len(draft)}/{st.session_state.code_len})</div>
-            <div>{preview_slots}</div>
+            <div class="preview-row">{preview_slots}</div>
         </div>
         """, unsafe_allow_html=True)
 
