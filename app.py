@@ -15,6 +15,10 @@ TEXT = {
         "subtitle": "Unseal the hidden sequence before the stars align",
         "menu_mode": "Game Mode",
         "menu_lang": "Language",
+        "menu_attempts": "Attempts Mode",
+        "limited_mode": "Limited",
+        "unlimited_mode": "∞ Unlimited",
+        "unlimited_label": "∞",
         "mode_classic": "Classic 4×6",
         "mode_oracle": "Oracle 5×8",
         "how_to_play": "✧ How to read the runes",
@@ -39,6 +43,10 @@ TEXT = {
         "subtitle": "在星象排列完成前解開隱藏密碼",
         "menu_mode": "遊戲模式",
         "menu_lang": "語言",
+        "menu_attempts": "次數模式",
+        "limited_mode": "限制次數",
+        "unlimited_mode": "∞ 無限次數",
+        "unlimited_label": "∞",
         "mode_classic": "經典 4×6",
         "mode_oracle": "神諭 5×8",
         "how_to_play": "✧ 符文提示說明",
@@ -63,6 +71,10 @@ TEXT = {
         "subtitle": "在星象排列完成前解开隐藏密码",
         "menu_mode": "游戏模式",
         "menu_lang": "语言",
+        "menu_attempts": "次数模式",
+        "limited_mode": "限制次数",
+        "unlimited_mode": "∞ 无限次数",
+        "unlimited_label": "∞",
         "mode_classic": "经典 4×6",
         "mode_oracle": "神谕 5×8",
         "how_to_play": "✧ 符文提示说明",
@@ -87,12 +99,7 @@ TEXT = {
 
 LANG_LABELS = {"EN": "English", "TC": "繁體中文", "SC": "简体中文"}
 
-# 3. Session State Initialization
-def init_stats():
-    st.session_state.setdefault("best_score", 0)
-    st.session_state.setdefault("last_score", 0)
-    st.session_state.setdefault("wins", 0)
-
+# 3. Color Palette
 COLORS = {
     "Crimson":  ("#E11D48", "🔴"),
     "Azure":    ("#2563EB", "🔵"),
@@ -103,6 +110,13 @@ COLORS = {
     "Cyan":     ("#0891B2", "🩵"),
     "Obsidian": ("#334155", "⚫"),
 }
+
+# 4. Session State Initialization
+def init_stats():
+    st.session_state.setdefault("best_score", 0)
+    st.session_state.setdefault("last_score", 0)
+    st.session_state.setdefault("wins", 0)
+    st.session_state.setdefault("unlimited", False)
 
 def init_game(mode_key="classic"):
     init_stats()
@@ -115,7 +129,7 @@ def init_game(mode_key="classic"):
     st.session_state.mode_key = mode_key
     st.session_state.code_len = code_len
     st.session_state.available_colors = available_colors
-    st.session_state.max_turns = max_turns
+    st.session_state.max_turns = None if st.session_state.unlimited else max_turns
     st.session_state.secret = [random.choice(available_colors) for _ in range(code_len)]
     st.session_state.history = []
     st.session_state.current_draft = []
@@ -136,13 +150,17 @@ font_import = (
 )
 body_font = "'Noto Sans SC', sans-serif" if is_cjk else "inherit"
 
-# 4. CSS
+# 5. CSS
 st.markdown(f"""
 <style>
+    /* 1) Override Streamlit's default Source Sans with Noto Sans SC */
     {font_import}
 
-    html, body, .stApp, .stMarkdown, .stButton button, [data-testid="stSidebar"] {{
-        font-family: {body_font};
+    html, body, .stApp, .stApp *,
+    .stMarkdown, .stMarkdown p, .stMarkdown li, .stMarkdown span,
+    .stButton button, .stButton button p,
+    [data-testid="stSidebar"], [data-testid="stSidebar"] * {{
+        font-family: {body_font} !important;
     }}
 
     /* Keep header transparent so the left sidebar toggle icon stays clickable,
@@ -294,14 +312,14 @@ st.markdown(f"""
         margin-bottom: 0.6rem;
     }}
 
-    /* History Cards */
+    /* History Cards (align-items: flex-start) */
     @keyframes slideIn {{
         from {{ opacity: 0; transform: translateY(-8px); }}
         to {{ opacity: 1; transform: translateY(0); }}
     }}
     .board-row {{
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         background: rgba(24, 15, 45, 0.72);
         border: 1px solid rgba(192, 132, 252, 0.2);
@@ -352,18 +370,26 @@ st.markdown(f"""
         border: 1.5px dashed rgba(192, 132, 252, 0.45);
         background: rgba(255, 255, 255, 0.03);
     }}
+    /* Preview ball: higher opacity & shinier highlight */
     .orb-preview {{
         width: 42px;
         height: 42px;
         border-radius: 50%;
         display: inline-block;
         flex-shrink: 0;
-        border: 2px solid rgba(255, 255, 255, 0.55);
+        opacity: 1 !important;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+        box-shadow:
+            inset -4px -5px 10px rgba(0, 0, 0, 0.35),
+            inset 3px 3px 8px rgba(255, 255, 255, 0.75),
+            0 0 14px rgba(255, 255, 255, 0.45);
+        filter: brightness(1.18) saturate(1.2);
         animation: popIn 0.25s ease-out forwards;
     }}
 
-    /* Clean Preview Tray */
+    /* Clean Preview Tray (min-width: 330px) */
     .preview-altar {{
+        min-width: 330px;
         background: rgba(255, 255, 255, 0.035);
         border: 1px solid rgba(192, 132, 252, 0.32);
         border-radius: 18px;
@@ -442,7 +468,7 @@ st.markdown(f"""
         transform: scale(0.95);
     }}
 
-    /* Orb Picker Buttons: NO border, NO background, NO padding, BIGGER icon */
+    /* Orb Picker Buttons: NO border, NO background, NO padding, BIGGER icon, NO line-height */
     [class*="st-key-btn_orb_"] button {{
         border: none !important;
         background: transparent !important;
@@ -451,11 +477,9 @@ st.markdown(f"""
         margin: 0 !important;
         min-height: 0 !important;
         height: auto !important;
-        line-height: 1.1 !important;
     }}
     [class*="st-key-btn_orb_"] button p {{
         font-size: 2.55rem !important;
-        line-height: 1 !important;
         margin: 0 !important;
         padding: 0 !important;
     }}
@@ -636,7 +660,7 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
-# 5. Scoring Helpers
+# 6. Scoring Helpers
 def evaluate_guess(secret, guess):
     exact = sum(s == g for s, g in zip(secret, guess))
     secret_rem = [s for s, g in zip(secret, guess) if s != g]
@@ -650,12 +674,15 @@ def evaluate_guess(secret, guess):
 
 def calc_score(mode_key, turns_used, max_turns):
     base = 1000 if mode_key == "classic" else 1600
-    attempt_bonus = (max_turns - turns_used) * (150 if mode_key == "classic" else 200)
+    if max_turns is None:
+        attempt_bonus = max(0, (12 - turns_used) * 100)
+    else:
+        attempt_bonus = (max_turns - turns_used) * (150 if mode_key == "classic" else 200)
     return base + attempt_bonus
 
 t = TEXT[st.session_state.lang]
 
-# 6. Left Sidebar Menu (Overlays on top, does not scale page)
+# 7. Left Sidebar Menu (Overlays on top, does not scale page)
 with st.sidebar:
     st.markdown(f"### 🔮 {t['menu_mode']}")
     for m_key, m_label in [("classic", t["mode_classic"]), ("oracle", t["mode_oracle"])]:
@@ -673,14 +700,25 @@ with st.sidebar:
                 st.session_state.lang = l_key
                 st.rerun()
 
+    st.markdown(f"### ♾️ {t['menu_attempts']}")
+    toggle_label = t["unlimited_mode"] if not st.session_state.unlimited else f"✓ {t['unlimited_mode']}"
+    btn_type = "primary" if st.session_state.unlimited else "secondary"
+    if st.button(toggle_label, key="btn_toggle_unlimited", type=btn_type, use_container_width=True):
+        st.session_state.unlimited = not st.session_state.unlimited
+        if st.session_state.unlimited:
+            st.session_state.max_turns = None
+        else:
+            st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
+        st.rerun()
+
     st.markdown(f"### {t['how_to_play']}")
     st.markdown(t["rules"])
 
-# 7. Title & Subtitle
+# 8. Title & Subtitle
 st.markdown('<div class="game-title">🔮 MASTERMIND</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="subtitle">{t["subtitle"]}</div>', unsafe_allow_html=True)
 
-# 8. Stats Bar
+# 9. Stats Bar
 st.markdown(f"""
 <div class="stats-bar">
     <div class="stat-card">
@@ -698,7 +736,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# 9. Main Layout: Left = History (DESC order), Right = Preview & Controls
+# 10. Main Layout: Left = History (DESC order), Right = Preview & Controls
 # (On mobile CSS swaps them via column-reverse so Preview & Orbs appear on top)
 col_history, col_control = st.columns([1.15, 1], gap="large")
 
@@ -744,8 +782,11 @@ with col_control:
             st.markdown(f'<div class="banner-lose">{t["lose_msg"]}</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="orb-row" style="margin-top:10px;">{secret_orbs}</div>', unsafe_allow_html=True)
     else:
-        turns_left = st.session_state.max_turns - len(st.session_state.history)
-        st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
+        if st.session_state.unlimited or st.session_state.max_turns is None:
+            st.caption(f'{t["attempts_left"]}: **{len(st.session_state.history)} / {t["unlimited_label"]}**')
+        else:
+            turns_left = max(0, st.session_state.max_turns - len(st.session_state.history))
+            st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
 
         # Preview Tray
         draft = st.session_state.current_draft
@@ -753,7 +794,12 @@ with col_control:
         for i in range(st.session_state.code_len):
             if i < len(draft):
                 hex_c = COLORS[draft[i]][0]
-                preview_slots += f'<span class="orb-preview" style="background:radial-gradient(circle at 30% 30%, #ffffff77, {hex_c} 70%);"></span>'
+                preview_slots += (
+                    f'<span class="orb-preview" style="background:radial-gradient(circle at 30% 28%, '
+                    f'rgba(255,255,255,0.92) 0%, {hex_c} 52%, {hex_c} 100%); '
+                    f'box-shadow: inset -4px -5px 10px rgba(0,0,0,0.3), '
+                    f'inset 2px 2px 6px rgba(255,255,255,0.75), 0 0 16px {hex_c}cc;"></span>'
+                )
             else:
                 preview_slots += '<span class="orb-empty"></span>'
 
@@ -810,7 +856,7 @@ with col_control:
                     st.session_state.game_over = True
                     st.session_state.won = True
                     st.balloons()
-                elif len(st.session_state.history) >= st.session_state.max_turns:
+                elif (not st.session_state.unlimited) and len(st.session_state.history) >= st.session_state.max_turns:
                     st.session_state.last_score = 0
                     st.session_state.game_over = True
                     st.session_state.won = False
