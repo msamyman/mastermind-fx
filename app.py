@@ -15,7 +15,6 @@ TEXT = {
         "subtitle": "Unseal the hidden sequence before the stars align",
         "menu_mode": "Game Mode",
         "menu_lang": "Language",
-        "unlimited_btn": "∞ Unlimited",
         "unlimited_label": "∞",
         "mode_classic": "Classic 4×6",
         "mode_oracle": "Oracle 5×8",
@@ -34,6 +33,7 @@ TEXT = {
         "wins_label": "Wins",
         "preview_label": "Sequence Preview",
         "submit": "✦ Cast Sequence ✦",
+        "tips_btn": "tips",
         "win_msg": "✨ SEAL BROKEN in {n} tries · +{pts} pts ✨",
         "lose_msg": "🌑 GAME OVER — Secret Sequence:",
     },
@@ -41,7 +41,6 @@ TEXT = {
         "subtitle": "在星象排列完成前解開隱藏密碼",
         "menu_mode": "遊戲模式",
         "menu_lang": "語言",
-        "unlimited_btn": "∞ 無限",
         "unlimited_label": "∞",
         "mode_classic": "經典 4×6",
         "mode_oracle": "神諭 5×8",
@@ -60,6 +59,7 @@ TEXT = {
         "wins_label": "勝場",
         "preview_label": "組合預覽",
         "submit": "✦ 施放組合 ✦",
+        "tips_btn": "tips",
         "win_msg": "✨ 封印已解開 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑戰結束 — 正確密碼是：",
     },
@@ -67,7 +67,6 @@ TEXT = {
         "subtitle": "在星象排列完成前解开隐藏密码",
         "menu_mode": "游戏模式",
         "menu_lang": "语言",
-        "unlimited_btn": "∞ 无限",
         "unlimited_label": "∞",
         "mode_classic": "经典 4×6",
         "mode_oracle": "神谕 5×8",
@@ -86,6 +85,7 @@ TEXT = {
         "wins_label": "胜场",
         "preview_label": "组合预览",
         "submit": "✦ 施放组合 ✦",
+        "tips_btn": "tips",
         "win_msg": "✨ 封印已解开 · {n} 次 · +{pts} 分 ✨",
         "lose_msg": "🌑 挑战结束 — 正确密码是：",
     },
@@ -127,6 +127,7 @@ def init_game(mode_key="classic"):
     st.session_state.secret = [random.choice(available_colors) for _ in range(code_len)]
     st.session_state.history = []
     st.session_state.current_draft = []
+    st.session_state.tips_revealed = 0
     st.session_state.game_over = False
     st.session_state.won = False
 
@@ -134,6 +135,8 @@ if "secret" not in st.session_state:
     init_game()
 if "lang" not in st.session_state:
     st.session_state.lang = "EN"
+if "tips_revealed" not in st.session_state:
+    st.session_state.tips_revealed = 0
 init_stats()
 
 # Font family switch for TC & SC
@@ -173,6 +176,12 @@ st.markdown(f"""
     /* Transparent header so left sidebar toggle icon stays clickable; hide Fork/GitHub/Menu/Footer */
     header[data-testid="stHeader"] {{
         background: transparent !important;
+        pointer-events: none !important;
+    }}
+    header[data-testid="stHeader"] button,
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"] {{
+        pointer-events: auto !important;
     }}
     [data-testid="stToolbarActions"],
     #MainMenu,
@@ -214,7 +223,6 @@ st.markdown(f"""
         transform: translateX(-100%) !important;
         box-shadow: none !important;
     }}
-    /* Remove top padding on How to read the runes & remove list bullets */
     section[data-testid="stSidebar"] .stMarkdown h3 {{
         color: #C084FC;
         font-size: 0.85rem;
@@ -243,7 +251,7 @@ st.markdown(f"""
     section[data-testid="stSidebar"] .stMarkdown em {{
         color: #FFFFFF !important;
     }}
-    /* Keep sidebar Mode (2) & Language (3) buttons strictly 1 row */
+    /* Keep sidebar Mode (2) & Language (3) buttons strictly 1 row & rounder pills */
     section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] {{
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -252,6 +260,9 @@ st.markdown(f"""
     section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] > div {{
         min-width: 0 !important;
         flex: 1 1 0% !important;
+    }}
+    section[data-testid="stSidebar"] button {{
+        border-radius: 999px !important;
     }}
     section[data-testid="stSidebar"] button p {{
         font-size: 0.85rem !important;
@@ -265,13 +276,14 @@ st.markdown(f"""
         width: 100% !important;
     }}
 
-    /* Fixed Top-Right Reset Button */
+    /* Top-Right Reset Button (always clickable, above transparent header) */
     .st-key-btn_reset_top {{
         position: fixed !important;
-        top: 0.65rem !important;
+        top: 0.7rem !important;
         right: 1rem !important;
-        z-index: 99999 !important;
-        width: auto !important;
+        z-index: 999999 !important;
+        width: 40px !important;
+        pointer-events: auto !important;
     }}
     .st-key-btn_reset_top button {{
         width: 40px !important;
@@ -279,12 +291,14 @@ st.markdown(f"""
         min-height: 40px !important;
         border-radius: 50% !important;
         padding: 0 !important;
-        background: rgba(255, 255, 255, 0.12) !important;
-        border: 1px solid rgba(192, 132, 252, 0.45) !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(192, 132, 252, 0.5) !important;
         backdrop-filter: blur(8px) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
         transition: all 0.25s ease !important;
     }}
     .st-key-btn_reset_top button p {{
@@ -294,7 +308,7 @@ st.markdown(f"""
         line-height: 1 !important;
     }}
     .st-key-btn_reset_top button:hover {{
-        background: rgba(16, 185, 129, 0.25) !important;
+        background: rgba(16, 185, 129, 0.28) !important;
         border-color: #10B981 !important;
         transform: rotate(90deg) !important;
     }}
@@ -374,12 +388,26 @@ st.markdown(f"""
         margin-top: 2px;
     }}
 
+    /* History Board + Attempts on the same row */
+    .history-header-row {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        margin-bottom: 0.6rem;
+    }}
     .section-heading {{
         font-size: 0.8rem;
         letter-spacing: 2px;
         color: #C084FC;
         text-transform: uppercase;
-        margin-bottom: 0.6rem;
+        margin: 0;
+    }}
+    .attempts-badge {{
+        font-size: 0.82rem;
+        color: #E6DFF5;
+        font-weight: 600;
+        letter-spacing: 0.5px;
     }}
 
     /* History Cards */
@@ -427,7 +455,6 @@ st.markdown(f"""
         100% {{ transform: scale(1); opacity: 1; }}
     }}
 
-    /* History orb: same full opacity, brightness & shine as preview orb */
     .orb {{
         width: 34px;
         height: 34px;
@@ -469,7 +496,7 @@ st.markdown(f"""
         border: 1px solid rgba(192, 132, 252, 0.32);
         border-radius: 18px;
         padding: 16px 14px 18px 14px;
-        margin: 4px 0 18px 0;
+        margin: 0 0 18px 0;
         text-align: center;
         backdrop-filter: blur(10px);
     }}
@@ -543,77 +570,33 @@ st.markdown(f"""
         transform: scale(0.95);
     }}
 
-    /* Compact Attempts Row */
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) {{
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        gap: 6px !important;
-        width: 100% !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-    }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) > div {{
-        min-width: 0 !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-    }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-btn_toggle_unlimited) p {{
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-    }}
-
-    /* Compact Unlimited Toggle Pill (No check icon, slightly bigger ∞) */
-    .st-key-btn_toggle_unlimited button {{
-        min-height: 28px !important;
-        padding: 2px 12px !important;
-        border-radius: 20px !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border: 1px solid rgba(192, 132, 252, 0.4) !important;
-    }}
-    .st-key-btn_toggle_unlimited button p {{
-        font-size: 0.95rem !important;
-        line-height: 1.1 !important;
-        color: #E6DFF5 !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
-    }}
-    .st-key-btn_toggle_unlimited button[kind="primary"] {{
-        background: linear-gradient(90deg, #6D28D9, #059669) !important;
-        border-color: #10B981 !important;
-    }}
-    .st-key-btn_toggle_unlimited button[kind="primary"] p {{
-        color: #FFFFFF !important;
-    }}
-
-    /* Orb Picker Buttons: Equal width & height (1:1 circle), NO border/padding */
+    /* Orb Picker Buttons: Equal width & height, overflow visible so right 1-2px never clips */
     [class*="st-key-btn_orb_"] button {{
         border: none !important;
         background: transparent !important;
         box-shadow: none !important;
-        padding: 0 !important;
+        padding: 2px !important;
         margin: 0 auto !important;
-        width: 48px !important;
-        height: 48px !important;
+        width: 52px !important;
+        height: 52px !important;
         min-width: 0 !important;
         min-height: 0 !important;
         aspect-ratio: 1 / 1 !important;
+        overflow: visible !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         border-radius: 50% !important;
     }}
     [class*="st-key-btn_orb_"] button p {{
-        font-size: 2.35rem !important;
+        font-size: 2.25rem !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 0 2px !important;
+        overflow: visible !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }}
-    /* Make the 7th orb button render as a glowing Pink orb instead of brown */
     .st-key-btn_orb_Pink button p {{
         filter: hue-rotate(290deg) saturate(2.8) brightness(1.35) !important;
     }}
@@ -626,8 +609,9 @@ st.markdown(f"""
         opacity: 0.35 !important;
     }}
 
-    /* Circular Undo (Redo-style ⟲) Button */
-    .st-key-btn_undo button {{
+    /* Circular Undo (⟲) & Unlimited (∞) Buttons on Action Row */
+    .st-key-btn_undo button,
+    .st-key-btn_toggle_unlimited button {{
         width: 50px !important;
         height: 50px !important;
         min-height: 50px !important;
@@ -637,10 +621,12 @@ st.markdown(f"""
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        background: rgba(167, 139, 250, 0.16) !important;
-        border: 1.5px solid rgba(196, 181, 253, 0.65) !important;
         backdrop-filter: blur(8px) !important;
         transition: all 0.2s ease !important;
+    }}
+    .st-key-btn_undo button {{
+        background: rgba(167, 139, 250, 0.16) !important;
+        border: 1.5px solid rgba(196, 181, 253, 0.65) !important;
     }}
     .st-key-btn_undo button:hover:not(:disabled) {{
         background: rgba(167, 139, 250, 0.32) !important;
@@ -660,6 +646,25 @@ st.markdown(f"""
     }}
     .st-key-btn_undo button:disabled p {{
         color: rgba(255, 255, 255, 0.38) !important;
+    }}
+
+    .st-key-btn_toggle_unlimited button {{
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1.5px solid rgba(192, 132, 252, 0.45) !important;
+    }}
+    .st-key-btn_toggle_unlimited button p {{
+        color: #E6DFF5 !important;
+        font-size: 1.55rem !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+    }}
+    .st-key-btn_toggle_unlimited button[kind="primary"] {{
+        background: linear-gradient(135deg, #6D28D9, #059669) !important;
+        border-color: #10B981 !important;
+        box-shadow: 0 0 14px rgba(16, 185, 129, 0.4) !important;
+    }}
+    .st-key-btn_toggle_unlimited button[kind="primary"] p {{
+        color: #FFFFFF !important;
     }}
 
     /* Animated Shimmer Cast Sequence Button */
@@ -694,6 +699,34 @@ st.markdown(f"""
     }}
     .st-key-btn_submit button:disabled p {{
         color: rgba(255, 255, 255, 0.6) !important;
+    }}
+
+    /* Bottom-left Tips button (opacity 0.5) */
+    .tips-spacer {{
+        height: 200px;
+    }}
+    .st-key-btn_tips button {{
+        opacity: 0.5 !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px dashed rgba(192, 132, 252, 0.45) !important;
+        border-radius: 999px !important;
+        padding: 4px 18px !important;
+        min-height: 32px !important;
+        width: auto !important;
+    }}
+    .st-key-btn_tips button:hover {{
+        opacity: 0.85 !important;
+    }}
+    .st-key-btn_tips button p {{
+        font-size: 0.82rem !important;
+        color: #E6DFF5 !important;
+        margin: 0 !important;
+    }}
+    .tips-row {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
     }}
 
     /* Win / Lose Banners */
@@ -736,6 +769,7 @@ st.markdown(f"""
     div[data-testid="stHorizontalBlock"]:has([class*="st-key-btn_orb_"]) > div,
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) > div {{
         min-width: 0 !important;
+        overflow: visible !important;
     }}
 
     /* Mobile Responsive Rules (100% full width) */
@@ -755,7 +789,6 @@ st.markdown(f"""
         .subtitle {{
             font-size: 0.8rem;
         }}
-        /* Put Preview & Select Balls ON TOP, History Board BELOW on mobile */
         div[data-testid="stHorizontalBlock"]:has(.preview-altar),
         div[data-testid="stHorizontalBlock"]:has(.banner-win),
         div[data-testid="stHorizontalBlock"]:has(.banner-lose) {{
@@ -785,13 +818,14 @@ st.markdown(f"""
             height: 34px !important;
         }}
         [class*="st-key-btn_orb_"] button {{
-            width: 36px !important;
-            height: 36px !important;
+            width: 40px !important;
+            height: 40px !important;
         }}
         [class*="st-key-btn_orb_"] button p {{
-            font-size: 1.9rem !important;
+            font-size: 1.85rem !important;
         }}
-        .st-key-btn_undo button {{
+        .st-key-btn_undo button,
+        .st-key-btn_toggle_unlimited button {{
             width: 44px !important;
             height: 44px !important;
             min-height: 44px !important;
@@ -837,18 +871,16 @@ def orb_style(hex_c):
 
 t = TEXT[st.session_state.lang]
 
-# 7. Fixed Top-Right Reset Button
+# 7. Fixed Top-Right Reset Button (reliable click handling)
 if st.button("↻", key="btn_reset_top", help="Reset Game"):
     init_game(st.session_state.mode_key)
     st.rerun()
 
 # 8. Left Sidebar Menu
 with st.sidebar:
-    # Rules ABOVE Game Mode (no top padding, no bullets)
     st.markdown(f"### {t['how_to_play']}")
     st.markdown(t["rules"])
 
-    # Game Mode: 1 row, 2 buttons
     st.markdown(f"### 🔮 {t['menu_mode']}")
     m_cols = st.columns(2)
     for col, (m_key, m_label) in zip(m_cols, [("classic", t["mode_classic"]), ("oracle", t["mode_oracle"])]):
@@ -859,7 +891,6 @@ with st.sidebar:
                     init_game(m_key)
                     st.rerun()
 
-    # Language: 1 row, 3 buttons (EN / 繁 / 简)
     st.markdown(f"### 🌐 {t['menu_lang']}")
     l_cols = st.columns(3)
     for col, (l_key, l_label) in zip(l_cols, LANG_LABELS.items()):
@@ -892,11 +923,23 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# 11. Main Layout: Left = History (DESC order), Right = Preview & Controls
+# 11. Main Layout: Left = History (DESC order) + bottom Tips, Right = Preview & Controls
 col_history, col_control = st.columns([1.15, 1], gap="large")
 
 with col_history:
-    st.markdown(f'<div class="section-heading">{t["history_title"]}</div>', unsafe_allow_html=True)
+    if st.session_state.unlimited or st.session_state.max_turns is None:
+        attempts_text = f'{t["attempts_left"]}: {len(st.session_state.history)} / {t["unlimited_label"]}'
+    else:
+        turns_left = max(0, st.session_state.max_turns - len(st.session_state.history))
+        attempts_text = f'{t["attempts_left"]}: {turns_left} / {st.session_state.max_turns}'
+
+    st.markdown(f"""
+    <div class="history-header-row">
+        <div class="section-heading">{t["history_title"]}</div>
+        <div class="attempts-badge">{attempts_text}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
     if not st.session_state.history:
         st.markdown(f'<div class="empty-history">{t["no_history"]}</div>', unsafe_allow_html=True)
     else:
@@ -921,6 +964,25 @@ with col_history:
             </div>
             """, unsafe_allow_html=True)
 
+    # Bottom-left ~200px spacing + opacity 0.5 "tips" button
+    st.markdown('<div class="tips-spacer"></div>', unsafe_allow_html=True)
+    if st.button(
+        t["tips_btn"],
+        key="btn_tips",
+        disabled=st.session_state.tips_revealed >= st.session_state.code_len or st.session_state.game_over,
+    ):
+        st.session_state.tips_revealed = min(
+            st.session_state.code_len, st.session_state.tips_revealed + 1
+        )
+        st.rerun()
+
+    if st.session_state.tips_revealed > 0:
+        revealed_html = "".join(
+            f'<span class="orb" style="{orb_style(COLORS[c][0])}"></span>'
+            for c in st.session_state.secret[: st.session_state.tips_revealed]
+        )
+        st.markdown(f'<div class="tips-row">{revealed_html}</div>', unsafe_allow_html=True)
+
 with col_control:
     if st.session_state.game_over:
         secret_orbs = "".join(
@@ -936,24 +998,6 @@ with col_control:
             st.markdown(f'<div class="banner-lose">{t["lose_msg"]}</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="orb-row" style="margin-top:10px;">{secret_orbs}</div>', unsafe_allow_html=True)
     else:
-        # Compact Attempts row + Unlimited toggle on the right side (no check icon)
-        att_col, unlim_col = st.columns([2, 1])
-        with att_col:
-            if st.session_state.unlimited or st.session_state.max_turns is None:
-                st.caption(f'{t["attempts_left"]}: **{len(st.session_state.history)} / {t["unlimited_label"]}**')
-            else:
-                turns_left = max(0, st.session_state.max_turns - len(st.session_state.history))
-                st.caption(f'{t["attempts_left"]}: **{turns_left} / {st.session_state.max_turns}**')
-        with unlim_col:
-            btn_type = "primary" if st.session_state.unlimited else "secondary"
-            if st.button(t["unlimited_btn"], key="btn_toggle_unlimited", type=btn_type, use_container_width=True):
-                st.session_state.unlimited = not st.session_state.unlimited
-                if st.session_state.unlimited:
-                    st.session_state.max_turns = None
-                else:
-                    st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
-                st.rerun()
-
         # Preview Tray
         draft = st.session_state.current_draft
         preview_slots = ""
@@ -973,7 +1017,7 @@ with col_control:
         </div>
         """, unsafe_allow_html=True)
 
-        # Single-Row Equal-Size Rainbow Orb Picker (all circles, no heart)
+        # Single-Row Equal-Size Rainbow Orb Picker
         orb_cols = st.columns(len(st.session_state.available_colors))
         for idx, color_name in enumerate(st.session_state.available_colors):
             _, emoji = COLORS[color_name]
@@ -983,9 +1027,9 @@ with col_control:
                     st.session_state.current_draft.append(color_name)
                     st.rerun()
 
-        # Single-Row Action Bar: Undo (⟲) | Cast Sequence (Cancel button removed)
+        # Single-Row Action Bar: Undo (⟲) | Cast Sequence | Unlimited (∞)
         st.write("")
-        c_undo, c_submit = st.columns([0.9, 4.1])
+        c_undo, c_submit, c_unlim = st.columns([0.85, 3.3, 0.85])
         with c_undo:
             if st.button("⟲", key="btn_undo", help="Undo", use_container_width=True, disabled=len(draft) == 0):
                 st.session_state.current_draft.pop()
@@ -1016,4 +1060,13 @@ with col_control:
                     st.session_state.last_score = 0
                     st.session_state.game_over = True
                     st.session_state.won = False
+                st.rerun()
+        with c_unlim:
+            btn_type = "primary" if st.session_state.unlimited else "secondary"
+            if st.button(t["unlimited_label"], key="btn_toggle_unlimited", help="Unlimited Attempts", type=btn_type, use_container_width=True):
+                st.session_state.unlimited = not st.session_state.unlimited
+                if st.session_state.unlimited:
+                    st.session_state.max_turns = None
+                else:
+                    st.session_state.max_turns = 10 if st.session_state.mode_key == "classic" else 12
                 st.rerun()
