@@ -120,14 +120,26 @@ streamlit run app.py
 
 ---
 
-## 🧪 QA Case Study
-- [Test Plan & UAT Checklist](docs/test-plan.md)
-- [Defect Log (Real Bugs Caught & Fixed)](docs/bug-reports.md)
+## 🧪 QA & Test Automation
+- **Test Plan & UAT Checklist:** [docs/test-plan.md](docs/test-plan.md)
+- **Defect Log (Real Bugs Caught & Fixed):** [docs/bug-reports.md](docs/bug-reports.md)
+- **Automated E2E Tests:** `tests/test_mastermind.py` (Playwright + pytest)
+- **CI Pipeline:** Runs automatically on every push via [GitHub Actions](.github/workflows/playwright.yml) with downloadable HTML reports.
 
 ![Playwright E2E Tests](https://github.com/msamyman/mastermind-fx/actions/workflows/playwright.yml/badge.svg)
+
+
+Run locally:
+```bash
+pip install pytest playwright pytest-playwright
+playwright install chromium
+pytest tests/test_mastermind.py
+```
 
 ---
 
 ## 📸 Preview
 ![Desktop View](docs/assets/desktop.png)
-![Mobile View](docs/assets/mobile.png)
+<p align="center">
+  <img src="docs/assets/mobile.png" alt="Mobile View" width="400">
+</p>
