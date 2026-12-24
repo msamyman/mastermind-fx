@@ -1,4 +1,4 @@
-# 🔮 Mastermind | 密碼大師 | 密码大师
+# 🔮 Mastermind | 解碼大師 | 解码大师
 
 [English](#english) · [繁體中文](#繁體中文) · [简体中文](#简体中文)
 
@@ -40,9 +40,9 @@ This project is a non-commercial portfolio demo inspired by the classic board ga
 
 ---
 
-## 繁體中文
 
-# 🔮 解碼大師
+
+## 繁體中文
 
 一款以 **Streamlit** 開發的奇幻風格響應式解謎遊戲，靈感源自經典桌面遊戲 *Mastermind*。在星象排列完成前，解開隱藏的寶珠密碼！
 
@@ -78,9 +78,9 @@ streamlit run app.py
 
 ---
 
-## 简体中文
 
-# 🔮 解码大师
+
+## 简体中文
 
 一款以 **Streamlit** 开发的奇幻风格响应式解谜游戏，灵感源自经典桌面游戏 *Mastermind*。在星象排列完成前，解开隐藏的宝珠密码！
 
