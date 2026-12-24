@@ -14,14 +14,15 @@ def get_app_frame(page: Page) -> FrameLocator:
 def test_select_orbs_and_submit_guess(page: Page):
     app = get_app_frame(page)
 
-    # Select 4 orbs (Classic 4x6 mode)
+    # Select 4 orbs (Classic 4x6 mode), waiting for Streamlit rerun after each click
     orb_btn = app.get_by_role("button", name="🔴")
-    for _ in range(4):
+    for count in range(1, 5):
         orb_btn.click()
+        expect(app.get_by_text(f"{count} / 4")).to_be_visible(timeout=10000)
 
     # Submit button becomes enabled and submits guess
     submit_btn = app.get_by_role("button", name=re.compile("Cast Sequence", re.I))
-    expect(submit_btn).to_be_enabled()
+    expect(submit_btn).to_be_enabled(timeout=10000)
     submit_btn.click()
 
     # History board updates with #1 and attempts drop from 10 to 9
@@ -47,8 +48,11 @@ def test_tips_and_give_up(page: Page):
 def test_language_switch_tc(page: Page):
     app = get_app_frame(page)
 
-    # Open sidebar (left toggle button) and switch to Traditional Chinese (繁)
-    app.get_by_role("button", name="Open sidebar").click()
+    # Open sidebar using Streamlit's stable test ID and switch to Traditional Chinese (繁)
+    expand_btn = app.locator(
+        '[data-testid="stExpandSidebarButton"] button, [data-testid="collapsedControl"] button'
+    ).first
+    expand_btn.click()
     app.get_by_role("button", name="繁").click()
 
     expect(app.get_by_text("密碼大師")).to_be_visible(timeout=10000)
