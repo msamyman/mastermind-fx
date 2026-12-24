@@ -41,7 +41,7 @@ TEXT = {
         "lose_msg": "🌑 GAME OVER — Secret Sequence:",
     },
     "TC": {
-        "title": "密碼大師",
+        "title": "解碼大師",
         "subtitle": "在星象排列完成前解開隱藏密碼",
         "menu_mode": "遊戲模式",
         "menu_lang": "語言",
@@ -70,7 +70,7 @@ TEXT = {
         "lose_msg": "🌑 挑戰結束 — 正確密碼是：",
     },
     "SC": {
-        "title": "密码大师",
+        "title": "解码大师",
         "subtitle": "在星象排列完成前解开隐藏密码",
         "menu_mode": "游戏模式",
         "menu_lang": "语言",
