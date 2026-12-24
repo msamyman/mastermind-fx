@@ -48,14 +48,16 @@ def test_tips_and_give_up(page: Page):
 def test_language_switch_tc(page: Page):
     app = get_app_frame(page)
 
-    # Open sidebar using Streamlit's stable test ID and switch to Traditional Chinese (繁)
+    # In newer Streamlit versions, stExpandSidebarButton IS the <button> itself
     expand_btn = app.locator(
-        '[data-testid="stExpandSidebarButton"] button, [data-testid="collapsedControl"] button'
+        '[data-testid="stExpandSidebarButton"], '
+        '[data-testid="collapsedControl"] button, '
+        'header[data-testid="stHeader"] button'
     ).first
     expand_btn.click()
-    app.get_by_role("button", name="繁").click()
 
-    expect(app.get_by_text("密碼大師")).to_be_visible(timeout=10000)
+    app.get_by_role("button", name="繁").click()
+    expect(app.get_by_text("解碼大師")).to_be_visible(timeout=10000)
 
 
 def test_mobile_no_horizontal_scroll(page: Page):
