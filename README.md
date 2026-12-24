@@ -125,3 +125,9 @@ streamlit run app.py
 - [Defect Log (Real Bugs Caught & Fixed)](docs/bug-reports.md)
 
 ![Playwright E2E Tests](https://github.com/msamyman/mastermind-fx/actions/workflows/playwright.yml/badge.svg)
+
+---
+
+## 📸 Preview
+![Desktop View](docs/assets/desktop.png)
+![Mobile View](docs/assets/mobile.png)
