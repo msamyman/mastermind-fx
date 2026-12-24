@@ -1,1 +1,37 @@
+name: Playwright E2E Tests
 
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install pytest playwright pytest-playwright pytest-html
+          playwright install chromium --with-deps
+
+      - name: Run Playwright tests
+        run: pytest tests/test_mastermind.py --browser chromium --html=report.html --self-contained-html
+
+      - name: Upload HTML test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: report.html
+          retention-days: 14
