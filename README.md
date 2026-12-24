@@ -117,3 +117,9 @@ streamlit run app.py
 
 ## 📝 声明
 本项目仅作个人作品集及非商业展示用途，游戏玩法灵感源自经典桌面游戏 Mastermind。
+
+---
+
+## 🧪 QA Case Study
+- [Test Plan & UAT Checklist](docs/test-plan.md)
+- [Defect Log (Real Bugs Caught & Fixed)](docs/bug-reports.md)
