@@ -823,7 +823,7 @@ st.markdown(f"""
     div[data-testid="stHorizontalBlock"]:has(.st-key-btn_undo) {{
         display: flex !important;
         flex-wrap: nowrap !important;
-        align-items: center !important;
+        align-items: flex-start !important;
         gap: 6px !important;
         width: 100% !important;
     }}
