@@ -6,7 +6,7 @@
 
 ### English
 
-🔗 **Live Demo:** [https://mastermind-fx.streamlit.app](https://mastermind-fx.streamlit.app)
+🔗 **Live Demo:** <a href="https://mastermind-fx.streamlit.app" target="_blank" rel="noopener noreferrer">https://mastermind-fx.streamlit.app</a>
 
 A mystical, responsive **Mastermind** code-breaking game built with **Streamlit**. Unseal the hidden orb sequence before the stars align!
 
@@ -46,7 +46,7 @@ This project is a non-commercial portfolio demo inspired by the classic board ga
 
 ### 繁體中文
 
-🔗 **線上試玩：** [https://mastermind-fx.streamlit.app](https://mastermind-fx.streamlit.app)
+🔗 **線上試玩：** <a href="https://mastermind-fx.streamlit.app" target="_blank" rel="noopener noreferrer">https://mastermind-fx.streamlit.app</a>
 
 一款以 **Streamlit** 開發的奇幻風格響應式解謎遊戲，靈感源自經典桌面遊戲 *Mastermind*。在星象排列完成前，解開隱藏的寶珠密碼！
 
@@ -84,7 +84,7 @@ streamlit run app.py
 
 ### 简体中文
 
-🔗 **在线试玩：** [https://mastermind-fx.streamlit.app](https://mastermind-fx.streamlit.app)
+🔗 **在线试玩：** <a href="https://mastermind-fx.streamlit.app" target="_blank" rel="noopener noreferrer">https://mastermind-fx.streamlit.app</a>
 
 一款以 **Streamlit** 开发的奇幻风格响应式解谜游戏，灵感源自经典桌面游戏 *Mastermind*。在星象排列完成前，解开隐藏的宝珠密码！
 
