@@ -123,3 +123,5 @@ streamlit run app.py
 ## 🧪 QA Case Study
 - [Test Plan & UAT Checklist](docs/test-plan.md)
 - [Defect Log (Real Bugs Caught & Fixed)](docs/bug-reports.md)
+
+![Playwright E2E Tests](https://github.com/msamyman/mastermind-fx/actions/workflows/playwright.yml/badge.svg)
